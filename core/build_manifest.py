@@ -7,13 +7,28 @@ the printed SHA-256 in firewall.py. No reference answers or prompt text shipped.
 import ast
 import hashlib
 import json
+import os
 import re
 import random
 from collections import defaultdict
+from pathlib import Path
 
 from .firewall import MANIFEST, pack, sha
 
-ROOT = MANIFEST.parents[2]
+
+def resolve_root():
+    """Resolve the provenance workspace root, falling back to the gym root."""
+    configured = os.environ.get("OMARCHY_MANIFEST_ROOT")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    candidates = [MANIFEST.resolve().parents[1], *MANIFEST.resolve().parents[1].parents]
+    for candidate in candidates:
+        if (candidate / "inkling-corpus").is_dir() or (candidate / "archive").is_dir():
+            return candidate
+    return MANIFEST.resolve().parents[1]
+
+
+ROOT = resolve_root()
 OMARCHY = "https://github.com/omacom/omarchy"
 PATH = re.compile(r"(?:~/|/home/omarchy/|/usr/share/omarchy/|\.config/)[\w./@+-]+")
 
@@ -348,8 +363,36 @@ def build(root=ROOT):
     )
 
 
+def self_check_families(seed=100_000):
+    """Self-enforce the firewall across every discovered environment family."""
+    from .firewall import ContaminationFirewall, SEED_NAMESPACES
+    from .registry import discover_envs
+
+    envs = discover_envs()
+    if len(envs) < 50:
+        raise ValueError(f"expected all 50 families, discovered {len(envs)}")
+    split = "train" if SEED_NAMESPACES["train"][0] <= seed < SEED_NAMESPACES["train"][1] else "val"
+    gate = ContaminationFirewall(split)
+    checked = 0
+    failures = []
+    for name, gen in envs.items():
+        for tier in gen.supported_tiers:
+            task = gen.generate(seed, tier)
+            report = gate.check_instance(task)
+            checked += 1
+            if not report.passed:
+                failures.append((task.task_id, report.reasons))
+    if failures:
+        raise ValueError(f"firewall self-check failed: {failures[:5]}")
+    return {"families": len(envs), "tiers_checked": checked, "failed": 0}
+
+
+self_check = self_check_families
+
+
 if __name__ == "__main__":
+    check = self_check_families()
     data = build()
     raw = json.dumps(data, sort_keys=True, default=sorted, indent=1) + "\n"
     MANIFEST.write_text(raw)
-    print({k: len(v) for k, v in data.items() if isinstance(v, (dict, set))}, sha(raw))
+    print({k: len(v) for k, v in data.items() if isinstance(v, (dict, set))}, sha(raw), check)

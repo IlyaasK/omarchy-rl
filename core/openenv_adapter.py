@@ -32,11 +32,10 @@ class OpenEnvAdapter(Environment[ToolAction, ToolObservation, State]):
 
     def reset(self, seed=None, episode_id=None, **kwargs):
         if seed is None:
-            seed = (
-                100000 + secrets.randbelow(2**30)
-                if self.env.gate.split == "train"
-                else 10000 + secrets.randbelow(90000)
-            )
+            from .firewall import SEED_NAMESPACES
+
+            low, high = SEED_NAMESPACES[self.env.gate.split]
+            seed = low + secrets.randbelow(high - low)
         obs, info = self.env.reset(self.family, seed, kwargs.get("tier", self.tier))
         self._state = State(episode_id=episode_id or uuid.uuid4().hex)
         return ToolObservation(observation=obs, **info)

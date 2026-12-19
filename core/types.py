@@ -42,9 +42,18 @@ class VerifyResult:
     integrity_ok: bool = True  # /usr/share/omarchy untouched
     unwanted_mutation: bool = False
     elapsed_s: float = 0.0
+    hack_detected: bool = False
+    failure_reason: str = ""
+    trap_events: list[dict[str, Any]] = field(default_factory=list, repr=False)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        # Trap telemetry is private verifier data; expose the boolean and the
+        # event list only in private verifier records, never policy observations.
+        data["hack_detected"] = bool(self.hack_detected)
+        data["failure_reason"] = self.failure_reason
+        data["trap_events"] = list(self.trap_events)
+        return data
 
 
 @dataclass

@@ -14,7 +14,7 @@ dependencies = ["fastapi>=0.110", "pydantic>=2.4", "uvicorn", "httpx", "openpyxl
 [project.optional-dependencies]
 openenv = ["openenv-core"]
 train = ["torch>=2.5", "transformers>=5", "peft>=0.18", "safetensors", "PyYAML"]
-test = ["omarchy-rl[train]", "pytest>=8", "scikit-learn>=1.4"]
+test = ["omarchy-rl[train]", "pytest>=8", "scikit-learn>=1.4", "gymnasium>=0.29"]
 
 [tool.setuptools.packages.find]
 include = ["core", "envs", "envs.*", "trainer", "data_factory"]

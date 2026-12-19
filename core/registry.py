@@ -24,5 +24,14 @@ def discover_envs(directory=ENVS) -> dict[str, ProceduralEnvGenerator]:
                 continue
             if cls.env_family in found:
                 raise ValueError(f"duplicate family: {cls.env_family}")
-            found[cls.env_family] = cls()
+            obj = cls()
+            # Self-enforce the contamination firewall for every discovered
+            # family (all 50/50), even if a base class forgot to call it.
+            def guarded_generate(seed, tier=1, _orig=obj.generate):
+                from .firewall import enforce_task_firewall
+
+                return enforce_task_firewall(_orig(seed, tier))
+
+            obj.generate = guarded_generate
+            found[cls.env_family] = obj
     return found
