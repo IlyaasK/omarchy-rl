@@ -1,0 +1,7 @@
+# Keep the build context minimal. packages/ and a staged omarchy-snap binary
+# are intentionally included for RUN --mount=type=bind.
+README.md
+build.sh
+.cache/
+*.log
+.DS_Store

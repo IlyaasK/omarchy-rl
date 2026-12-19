@@ -18,3 +18,8 @@ eval_cache/
 *.zip
 *.safetensors
 *.pt
+
+# Local Docker build package staging (never commit binary packages)
+docker/omarchy-sandbox/packages/*.pkg.tar.zst
+docker/omarchy-sandbox/packages/*.pkg.tar.zst.sig
+docker/omarchy-sandbox/.cache/
