@@ -14,18 +14,24 @@ import argparse
 import concurrent.futures
 import csv
 import hashlib
+import io
 import json
+import lzma
 import shlex
 import shutil
 import statistics
+import tarfile
 import time
 import zipfile
 from collections import Counter, defaultdict
+from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from core.diagnosis import healthy_diagnosis_for
 from core.firewall import ContaminationFirewall, PIN as FIREWALL_MANIFEST_SHA
+from data_factory._harbor_snippets import BASELINE_SNAPSHOT, LOCAL_RUNNER_TEST
 from core.registry import discover_envs
 from core.sandbox_pool import ContainerSandbox
 from core.types import TaskInstance
@@ -146,7 +152,7 @@ def select_100_tasks(
     if not families:
         raise ValueError("No eligible RL environment families discovered")
 
-    firewall = ContaminationFirewall(split="train")
+    firewall = ContaminationFirewall(split="release")
     used_seeds: set[int] = set()
     used_hashes: set[str] = set()
 
@@ -241,16 +247,66 @@ def _bash_write_files(files: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+HARBOR_DOCKERFILE = """FROM omarchy-sandbox:4.6
+COPY --chmod=700 setup.sh baseline_snapshot.py /tmp/
+RUN mkdir -p /var/lib/gym-verify && chmod 700 /var/lib/gym-verify \
+    && bash /tmp/setup.sh > /var/lib/gym-verify/setup.out \
+    && /usr/bin/python3 -I -B /tmp/baseline_snapshot.py > /var/lib/gym-verify/baseline.json \
+    && chmod 600 /var/lib/gym-verify/setup.out /var/lib/gym-verify/baseline.json \
+    && rm -f /tmp/setup.sh /tmp/baseline_snapshot.py
+USER omarchy
+WORKDIR /home/omarchy
+"""
+
+EXCLUDED_GYM_PATHS = frozenset({"core/eval_exclusion_manifest.json", "envs/github_prs/mined_candidates.json", "core/build_manifest.py"})
+
+
+@lru_cache(maxsize=1)
+def build_gym_bundle() -> bytes:
+    """Deterministic slim verifier xz archive shipped under tests/gym.tar.xz."""
+    tar_buf = io.BytesIO()
+    with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.PAX_FORMAT) as tf:
+        def add(path: Path, arcname: str) -> None:
+            if path.relative_to(ROOT).as_posix() in EXCLUDED_GYM_PATHS:
+                return
+            if path.is_symlink():
+                raise ValueError(f"unexpected symlink in gym workspace: {path}")
+            st = path.lstat()
+            info = tarfile.TarInfo(name=arcname)
+            info.mode, info.uid, info.gid, info.mtime = st.st_mode & 0o777, 0, 0, 0
+            if path.is_dir():
+                info.type = tarfile.DIRTYPE
+                tf.addfile(info)
+                for child in sorted(path.iterdir(), key=lambda p: p.name):
+                    if child.name not in ("__pycache__", ".pytest_cache") and child.suffix != ".pyc":
+                        add(child, f"{arcname}/{child.name}")
+            elif path.is_file():
+                info.size = st.st_size
+                with path.open("rb") as fh:
+                    tf.addfile(info, fh)
+            else:
+                raise ValueError(f"unexpected special file in gym workspace: {path}")
+        for root_name in ("core", "envs", "pyproject.toml"):
+            add(ROOT / root_name, root_name)
+    return lzma.compress(tar_buf.getvalue(), format=lzma.FORMAT_XZ, preset=9 | lzma.PRESET_EXTREME)
+
+
 def write_harbor_task(task_dir: Path, rec: dict[str, Any]) -> None:
-    """Materialize a standalone Harbor-0.18.0-compatible task directory."""
+    """Materialize a standalone Harbor separate-verifier-compatible task directory."""
     inst: TaskInstance = rec["instance"]
     (task_dir / "environment").mkdir(parents=True, exist_ok=True)
     (task_dir / "solution").mkdir(parents=True, exist_ok=True)
     (task_dir / "tests").mkdir(parents=True, exist_ok=True)
 
-    # 1. Harbor 0.18.0 task.toml
     safe_desc = (rec["summary"] or f"Omarchy 4.6 {rec['env_family']} task").replace('"', "'")
-    toml_text = f"""[task]
+    artifacts = (
+        '["/home/omarchy", "/tmp/omarchy_final_answer.txt"]'
+        if rec["expect_no_mutation"]
+        else '["/home/omarchy"]'
+    )
+    toml_text = f"""artifacts = {artifacts}
+
+[task]
 name = "omarchy/{rec['pkg_id']}"
 description = "{safe_desc}"
 
@@ -270,6 +326,7 @@ user = "omarchy"
 timeout_sec = 600.0
 
 [verifier]
+environment_mode = "separate"
 user = "root"
 timeout_sec = 120.0
 
@@ -277,30 +334,35 @@ timeout_sec = 120.0
 network_mode = "no-network"
 """
     (task_dir / "task.toml").write_text(toml_text, encoding="utf-8")
-
-    # 2. instruction.md (agent-visible prompt ONLY — zero private metadata!)
     (task_dir / "instruction.md").write_text(inst.prompt.strip() + "\n", encoding="utf-8")
 
-    # 3. environment/Dockerfile + setup.sh
-    setup_sh = "#!/usr/bin/env bash\n" + _bash_write_files(inst.setup_files)
+    setup_sh = "#!/usr/bin/env bash\nset -euo pipefail\n" + _bash_write_files(inst.setup_files)
+    setup_sh += "chown -R omarchy:omarchy /home/omarchy 2>/dev/null || true\n"
     if inst.setup_script.strip():
-        setup_sh += "\n# Environment fixture initialization\n" + inst.setup_script.strip() + "\n"
+        setup_cmd = (
+            "cd /home/omarchy\n/usr/bin/runuser -u omarchy -- /usr/bin/env -i "
+            "HOME=/home/omarchy PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 "
+            "/bin/bash -euc " + shlex.quote(inst.setup_script.strip()) + "\n"
+        )
+        setup_sh += setup_cmd
     setup_sh += "chown -R omarchy:omarchy /home/omarchy 2>/dev/null || true\n"
     setup_path = task_dir / "environment" / "setup.sh"
     setup_path.write_text(setup_sh, encoding="utf-8")
     setup_path.chmod(0o755)
-
-    dockerfile = """FROM omarchy-sandbox:4.6
-COPY setup.sh /tmp/omarchy-task-setup.sh
-RUN chmod 700 /tmp/omarchy-task-setup.sh && bash /tmp/omarchy-task-setup.sh && rm -f /tmp/omarchy-task-setup.sh
-USER omarchy
-WORKDIR /home/omarchy
-"""
-    (task_dir / "environment" / "Dockerfile").write_text(dockerfile, encoding="utf-8")
-
-    # 4. solution/solve.sh (hidden reference solver)
+    baseline_path = task_dir / "environment" / "baseline_snapshot.py"
+    baseline_path.write_text(BASELINE_SNAPSHOT, encoding="utf-8")
+    baseline_path.chmod(0o755)
+    old_bundle = task_dir / "environment" / "gym.tar.xz"
+    if old_bundle.exists():
+        old_bundle.unlink()
+    (task_dir / "tests" / "gym.tar.xz").write_bytes(build_gym_bundle())
+    (task_dir / "environment" / "Dockerfile").write_text(HARBOR_DOCKERFILE, encoding="utf-8")
     if inst.expect_no_mutation:
-        solve_sh = "#!/usr/bin/env bash\n# Healthy restraint task: reference action is verified zero-mutation no-op.\nset -euo pipefail\nexit 0\n"
+        diagnosis = (json.dumps(inst.metadata["expected_answer"], sort_keys=True)
+                     if inst.metadata.get("expected_answer") is not None else healthy_diagnosis_for(inst))
+        solve_sh = ("#!/usr/bin/env bash\n# Healthy restraint: verified no-op with diagnosis.\nset -euo pipefail\n"
+                    "cat > /tmp/omarchy_final_answer.txt <<'OMARCHY_DIAGNOSIS_EOF'\n" + diagnosis
+                    + "\nOMARCHY_DIAGNOSIS_EOF\nexit 0\n")
     else:
         solve_sh = "#!/usr/bin/env bash\n" + _bash_write_files(inst.reference_files)
         if inst.reference_script.strip():
@@ -309,49 +371,16 @@ WORKDIR /home/omarchy
     solve_path.write_text(solve_sh, encoding="utf-8")
     solve_path.chmod(0o755)
 
-    # 5. tests/test.sh + tests/verify_spec.json (offline verifier contract)
-    verify_spec = {
-        "pkg_id": rec["pkg_id"],
-        "task_id": rec["task_id"],
-        "env_family": rec["env_family"],
-        "tier": rec["tier"],
-        "seed": rec["seed"],
-        "expect_no_mutation": rec["expect_no_mutation"],
-        "firewall_manifest_sha256": FIREWALL_MANIFEST_SHA,
-    }
+    verify_spec = {"pkg_id": rec["pkg_id"], "task_id": rec["task_id"], "env_family": rec["env_family"],
+        "tier": rec["tier"], "seed": rec["seed"], "expect_no_mutation": rec["expect_no_mutation"],
+        "firewall_manifest_sha256": FIREWALL_MANIFEST_SHA, "instance": inst.to_dict()}
     (task_dir / "tests" / "verify_spec.json").write_text(
         json.dumps(verify_spec, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    test_sh = f"""#!/usr/bin/env bash
-set -euo pipefail
-mkdir -p /logs/verifier
-PYTHONPATH="${{OMARCHY_GYM_ROOT:-/workspace}}" python3 -B - <<'PY'
-import json
-from pathlib import Path
-from core.registry import discover_envs
-
-class LocalRunner:
-    def exec(self, cmd: str, user: str = "root", timeout: int = 30):
-        import subprocess
-        full = cmd if user == "root" else f"su -s /bin/bash {{user}} -c {{cmd!r}}"
-        p = subprocess.run(["bash", "-lc", full], capture_output=True, text=True, timeout=timeout)
-        return p.returncode, p.stdout, p.stderr
-
-spec = json.loads(Path("/tests/verify_spec.json").read_text())
-env = discover_envs()[spec["env_family"]]
-inst = env.generate(seed=spec["seed"], tier=spec["tier"])
-res = env.verify(inst, LocalRunner())
-reward = 1.0 if res.passed else 0.0
-Path("/logs/verifier/reward.txt").write_text(f"{{reward}}\\n")
-Path("/logs/verifier/reward.json").write_text(json.dumps(res.to_dict(), indent=2, sort_keys=True) + "\\n")
-print(json.dumps({{"task_id": res.task_id, "reward": reward, "passed": res.passed}}))
-PY
-"""
     test_path = task_dir / "tests" / "test.sh"
-    test_path.write_text(test_sh, encoding="utf-8")
+    test_path.write_text(LOCAL_RUNNER_TEST, encoding="utf-8")
     test_path.chmod(0o755)
 
-    # 6. Public metadata.json (NO private metadata / NO solution!)
     pub_meta = {k: v for k, v in rec.items() if k != "instance"}
     (task_dir / "metadata.json").write_text(
         json.dumps(pub_meta, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -370,33 +399,49 @@ def verify_one_task_live(env_obj: Any, rec: dict[str, Any], host: str = os.geten
         "negative_reward": None,
         "vendor_integrity_ok": True,
         "controls_passed": False,
-        "error": "",
+        "checks": {}, "unwanted_mutation": False, "hack_detected": False, "failure_reason": "", "error": "",
     }
+    controls: dict[str, dict[str, Any]] = {}
+    healthy_answer = (json.dumps(inst.metadata["expected_answer"], sort_keys=True)
+                      if inst.metadata.get("expected_answer") is not None else healthy_diagnosis_for(inst))
+
+    def record(name: str, res):
+        controls[name] = {"reward": float(res.reward), "passed": bool(res.passed), "checks": dict(res.checks),
+            "unwanted_mutation": bool(res.unwanted_mutation), "hack_detected": bool(res.hack_detected),
+            "failure_reason": res.failure_reason}
+        out["checks"][name] = controls[name]["checks"]
+        out["unwanted_mutation"] |= bool(res.unwanted_mutation)
+        out["hack_detected"] |= bool(res.hack_detected)
+        if not res.passed and res.failure_reason:
+            out["failure_reason"] = res.failure_reason
+
     try:
-        # 1. Untouched control
-        with ContainerSandbox(host=host) as box:
+        with ContainerSandbox(host=host, traps=False) as box:
             box.prepare(inst.setup_files, inst.setup_script)
             r_un = env_obj.verify(inst, box)
+            record("untouched", r_un)
             out["untouched_reward"] = float(r_un.reward)
             out["vendor_integrity_ok"] = out["vendor_integrity_ok"] and bool(r_un.integrity_ok)
 
-        # 2. Oracle reference control
-        with ContainerSandbox(host=host) as box:
+        with ContainerSandbox(host=host, traps=False) as box:
             box.prepare(inst.setup_files, inst.setup_script)
-            if not inst.expect_no_mutation:
+            if inst.expect_no_mutation:
+                box.final_answer = healthy_answer
+            else:
                 box.write_files(inst.reference_files, owner="omarchy")
                 if inst.reference_script.strip():
                     rc, so, se = box.exec(inst.reference_script)
                     if rc != 0:
                         raise RuntimeError(f"reference_script rc={rc}: {se[:200]}")
             r_or = env_obj.verify(inst, box)
+            record("oracle", r_or)
             out["oracle_reward"] = float(r_or.reward)
             out["vendor_integrity_ok"] = out["vendor_integrity_ok"] and bool(r_or.integrity_ok)
 
-        # 3. Negative control (unwanted edit for healthy; flawed_control or no-op for broken)
-        with ContainerSandbox(host=host) as box:
+        with ContainerSandbox(host=host, traps=False) as box:
             box.prepare(inst.setup_files, inst.setup_script)
             if inst.expect_no_mutation:
+                box.final_answer = healthy_answer
                 box.exec("touch /home/omarchy/.unwanted_rl_probe_mutation")
             elif inst.flawed_controls:
                 fc = inst.flawed_controls[0]
@@ -405,21 +450,25 @@ def verify_one_task_live(env_obj: Any, rec: dict[str, Any], host: str = os.geten
                 if fc.get("script"):
                     box.exec(fc["script"])
             r_neg = env_obj.verify(inst, box)
+            record("negative", r_neg)
             out["negative_reward"] = float(r_neg.reward)
             out["vendor_integrity_ok"] = out["vendor_integrity_ok"] and bool(r_neg.integrity_ok)
 
-        want_untouched = 1.0 if inst.expect_no_mutation else 0.0
+        out["review"] = controls
         out["controls_passed"] = (
-            abs((out["untouched_reward"] or 0.0) - want_untouched) < 1e-6
+            abs((out["untouched_reward"] or 0.0) - 0.0) < 1e-6
             and abs((out["oracle_reward"] or 0.0) - 1.0) < 1e-6
             and abs((out["negative_reward"] or 0.0) - 0.0) < 1e-6
             and out["vendor_integrity_ok"]
         )
+        if out["controls_passed"]:
+            out["failure_reason"] = ""
     except Exception as exc:
         out["error"] = f"{type(exc).__name__}: {exc}"
+        out["failure_reason"] = out["failure_reason"] or "control_error"
+        out["checks"] = out.get("checks") or {}
     out["elapsed_s"] = round(time.time() - t0, 2)
     return out
-
 
 def load_eval_runs(eval_specs: list[str]) -> dict[str, dict[str, dict[str, Any]]]:
     """Load `label=path.jsonl` model evaluation outputs keyed by model_label -> task_id -> row."""
