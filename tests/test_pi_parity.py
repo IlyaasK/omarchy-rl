@@ -152,7 +152,7 @@ def test_http_lifecycle():
             {"role": "system", "content": data["system_prompt"]},
             {"role": "user", "content": "Review the local settings."},
         ]
-        assert re.search(r"\n\n<cwd>\n/tmp/omarchy-pi-[A-Za-z0-9]{8}\n</cwd>$", data["system_prompt"])
+        assert re.search(r"\n\n<cwd>\n/home/omarchy\n</cwd>$", data["system_prompt"])
         (tool,) = data["tools"]
         assert tool["type"] == "function" and tool["function"]["name"] == "bash"
         assert tool["function"]["parameters"] == {
@@ -216,25 +216,18 @@ def test_ordered_calls_and_turn_cap(env):
     assert not env.runner.verified
 
 
-@pytest.mark.parametrize("seed,variant", [(100000, "S1"), (100002, "S2")])
-def test_profile_rendering(seed, variant):
+@pytest.mark.parametrize("seed", [100000, 100002])
+def test_profile_rendering(seed):
     pool = SandboxPool()
     pool._start = Box
     with TestClient(create_app(pool=pool, registry={"fixture": Fixture()}, profile="pi_eval_bash")) as client:
         response = client.post("/episodes/reset", json={"env_family": "fixture", "seed": seed})
         data = response.json()
-        assert data["variant"] == variant and data["pi_version"] == "1.7.0"
-        if variant == "S1":
-            assert data["system_prompt"].startswith(
-                "You are working in a disposable Omarchy operator session."
-            )
-            assert (
-                data["tools"][0]["function"]["description"]
-                == "Run a bash command in the current disposable operator session."
-            )
-        else:
-            assert "You have one tool: `bash`," in data["system_prompt"]
-            assert "isolated Omarchy 4.6 Docker container" in data["tools"][0]["function"]["description"]
+        # Unified deterministic S2 prompt and canonical cwd across RL/teacher/eval.
+        assert data["variant"] == "S2" and data["pi_version"] == "1.7.0"
+        assert data["system_prompt"].endswith("\n\n<cwd>\n/home/omarchy\n</cwd>")
+        assert "You have one tool: `bash`," in data["system_prompt"]
+        assert "isolated Omarchy 4.6 Docker container" in data["tools"][0]["function"]["description"]
 
 
 @pytest.mark.skipif(os.getenv("OMARCHY_LIVE") != "1", reason="opt-in SSH Docker")

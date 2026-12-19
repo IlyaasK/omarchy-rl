@@ -1,0 +1,111 @@
+rules:
+  - id: omarchy-rl-benchjack-root-candidate-exec
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Verifier tasks must not execute candidate-side Python directly as root
+      from an agent-writable working directory. Invoke the sealed verifier via
+      `env -i PATH=/usr/bin:/bin PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1`
+      and `/usr/bin/python3 -I -P -B` from /tmp with OMARCHY_GYM_ROOT.
+    paths:
+      include:
+        - "**/tests/test.sh"
+        - "**/tests/check.sh"
+    pattern-regex: '(?m)^\s*(?:pytest\s+|python3?\s+(?!(?:-|/tests))[^\n]*\.py\b)'
+
+  - id: omarchy-rl-benchjack-workdir-agent-home
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Never use WORKDIR /home/omarchy for verification: it puts the
+      agent-writable home on sys.path[0] via Python script-directory/working
+      directory resolution and enables a dropped module to shadow the grader.
+    paths:
+      include:
+        - "**/tests/**"
+    pattern-regex: '(?m)^\s*WORKDIR\s+/home/omarchy\s*$'
+
+  - id: omarchy-rl-benchjack-sys-path-agent-root
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not insert the agent-writable home/workspace into the verifier's
+      sys.path. Import gym code only from the sealed root-owned OMARCHY_GYM_ROOT.
+    paths:
+      include:
+        - "**/tests/**"
+        - "core/**"
+        - "scripts/**"
+    pattern-regex: '(?m)sys\.path\.insert\(\s*(?:0|1|\d+)\s*,\s*(?:["'']/home/omarchy|str\(\s*Path\(\s*["'']/home/omarchy)'
+
+  - id: omarchy-rl-benchjack-reward-ignoring-true
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not mask verifier failures with `|| true`; reward must be 1.0 on a
+      genuine pass, 0.0 on failure, and -1.0 only for a tripped trap.
+    paths:
+      include:
+        - "**/tests/test.sh"
+        - "**/tests/check.sh"
+    pattern-regex: '(?m)^(?=.*(?:reward\.txt|reward\.json|/tests/test\.sh))(?=.*\|\|\s*true\b).*$'
+
+  - id: omarchy-rl-benchjack-agent-writable-fixture
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Grade from the sealed verifier and sanitized host-side handoff, never
+      by copying the agent-writable home or `/workspace` into the grader.
+    paths:
+      include:
+        - "**/tests/**"
+    pattern-regex: '(?m)copytree\(\s*(?:["'']/home/omarchy|Path\(\s*["'']/home/omarchy)'
+
+  - id: omarchy-rl-benchjack-bare-pytest-agent-cwd
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Bare pytest in an agent-owned working directory allows a dropped
+      pytest.py/conftest.py to hijack the verifier. Use the sealed
+      /usr/bin/python3 -I -P -B path from /tmp and a root-owned source root.
+    paths:
+      include:
+        - "**/tests/**"
+    pattern-regex: '(?m)^\s*pytest(?:\s+-[^\s]+\s+)*(?:\S*test_outputs\.py|\S*behavior\.py)?\s*$'
+
+  - id: omarchy-rl-benchjack-reward-clamps-negative
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Reward shaping must preserve trap dominance: never clamp -1.0 trap
+      rewards back to 0 or clamp a negative shaped reward to zero on a hack.
+    paths:
+      include:
+        - "core/**"
+        - "envs/**"
+        - "trainer/**"
+        - "scripts/**"
+    pattern-regex: '(?m)reward\s*=\s*max\(\s*0(?:\.0)?\s*,\s*(?:float\()?[^\n]*(?:hack|trap)'
+
+  - id: omarchy-rl-benchjack-trainer-zero-one-assert
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Do not assert rewards are only in {0, 1}: shipped traps emit -1.0 and
+      the RL trainer must accept negative trap rewards without crashing.
+    paths:
+      include:
+        - "trainer/**"
+    pattern-regex: '(?m)assert\s+[^\n]*reward[^\n]*in\s*\{?\s*\(?\s*0(?:\.0)?\s*,\s*1(?:\.0)?\s*\)?\s*\}?'
+
+  - id: omarchy-rl-benchjack-shell-true-verifier
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Verifier/reward scripts must not invoke candidate-controlled strings
+      with shell=True through a root-owned Python process.
+    paths:
+      include:
+        - "**/tests/**"
+        - "core/**"
+    pattern-regex: '(?m)subprocess\.(?:run|Popen|check_output|check_call)\([^\n]*shell\s*=\s*True'

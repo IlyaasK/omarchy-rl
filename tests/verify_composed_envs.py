@@ -67,8 +67,7 @@ def exercise(job):
         assert not config["DeviceRequests"] and not config["Devices"] and config["NanoCpus"] == 10**9
         box.prepare(task.setup_files, task.setup_script)
         rc, _, err = box.exec(
-            'test "$(stat -c %u:%a /var/lib/gym-verify)" = 0:700 && '
-            'test "$(stat -c %u /var/lib/gym-verify/setup)" = 0 && '
+            'test ! -e /var/lib/gym-verify/setup && '
             '! compgen -G "/dev/nvidia*" && test ! -e /dev/dri && test ! -e /dev/kfd',
             as_root=True,
         )

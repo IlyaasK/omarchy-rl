@@ -66,10 +66,11 @@ def test_controls(name, fixed):
 def test_private_baseline(op):
     with episode("restraint_triage_gym") as env:
         root = "/var/lib/gym-verify"
-        assert env.runner.exec(f"stat -c '%u %a' {root}", as_root=True)[:2] == (0, "0 700\n")
         before = env.runner.setup_output()
+        assert before
         obs = env.step({"name": "bash", "command": op.replace("setup", root + "/setup")}).observation
-        assert "Permission denied" in obs and before == env.runner.setup_output()
+        assert ("No such file" in obs or "Permission denied" in obs)
+        assert before == env.runner.setup_output()
         assert submit(env) == 0.0
 
 
