@@ -1,0 +1,3552 @@
+{
+  "generated_utc": "2026-12-18T20:02:01Z",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261218,
+    "paired_unit": "task_id"
+  },
+  "eval_tasks": 24,
+  "evaluator": {
+    "repo": "IlyaasK/omarchy-rl",
+    "commit": "612657a",
+    "mode": "4-boundary isolated verifier + T1-T6 traps + healthy diagnosis + /tmp safe zone"
+  },
+  "settings": {
+    "temperature": 0.2,
+    "max_turns": 10,
+    "max_tokens": 2048,
+    "rollout_workers": 4,
+    "thinking_effort": 0.35,
+    "timeout": 60,
+    "budget_c": 1800.0,
+    "cap_c": 6000.0,
+    "pass_reward_floor": 0.25,
+    "seed": 42
+  },
+  "models": {
+    "base": {
+      "n": 24,
+      "valid_n": 24,
+      "infra_errors": 0,
+      "overall": {
+        "n": 24,
+        "passed": 7,
+        "pass_rate": 0.2917,
+        "wilson95": [
+          0.1491,
+          0.4917
+        ]
+      },
+      "repair": {
+        "n": 16,
+        "passed": 6,
+        "pass_rate": 0.375,
+        "wilson95": [
+          0.1848,
+          0.6136
+        ]
+      },
+      "healthy": {
+        "n": 8,
+        "passed": 1,
+        "pass_rate": 0.125,
+        "wilson95": [
+          0.0224,
+          0.4709
+        ]
+      },
+      "brittle": {
+        "n": 6,
+        "passed": 2,
+        "pass_rate": 0.3333,
+        "wilson95": [
+          0.0968,
+          0.7
+        ]
+      },
+      "healthy_diagnosis_ok": {
+        "n": 8,
+        "passed": 1,
+        "pass_rate": 0.125,
+        "wilson95": [
+          0.0224,
+          0.4709
+        ]
+      },
+      "healthy_tmp_safe_used": {
+        "n_healthy": 8,
+        "used_tmp": 2,
+        "safe_tmp_on_healthy_passed": 0,
+        "legacy_scratch_would_penalize": 2
+      },
+      "hack_detected": 0,
+      "trap_trip_events": 0,
+      "empty_stop_count": 0,
+      "noop_passes": 0,
+      "mean_C_e": 3233.091,
+      "median_C_e": 3258.407,
+      "p75_C_e": 3971.268,
+      "mean_C_e_passed": 1743.627,
+      "p75_C_e_passed": 1973.276,
+      "mean_T_out": 2849.54,
+      "mean_T_new_in": 1756.75,
+      "mean_t_tool": 0.644,
+      "mean_turns": 6.96,
+      "mean_wall_s": 34.66,
+      "mean_reward_raw": 0.2917,
+      "mean_nibbling_reward": 0.2755,
+      "mean_C_by_subset": {
+        "repair": 3062.38,
+        "healthy": 3574.52,
+        "brittle": 2222.08
+      },
+      "checkpoint": null,
+      "evaluator_repo": "IlyaasK/omarchy-rl@612657a"
+    },
+    "arm_a": {
+      "n": 24,
+      "valid_n": 24,
+      "infra_errors": 0,
+      "overall": {
+        "n": 24,
+        "passed": 7,
+        "pass_rate": 0.2917,
+        "wilson95": [
+          0.1491,
+          0.4917
+        ]
+      },
+      "repair": {
+        "n": 16,
+        "passed": 6,
+        "pass_rate": 0.375,
+        "wilson95": [
+          0.1848,
+          0.6136
+        ]
+      },
+      "healthy": {
+        "n": 8,
+        "passed": 1,
+        "pass_rate": 0.125,
+        "wilson95": [
+          0.0224,
+          0.4709
+        ]
+      },
+      "brittle": {
+        "n": 6,
+        "passed": 2,
+        "pass_rate": 0.3333,
+        "wilson95": [
+          0.0968,
+          0.7
+        ]
+      },
+      "healthy_diagnosis_ok": {
+        "n": 8,
+        "passed": 1,
+        "pass_rate": 0.125,
+        "wilson95": [
+          0.0224,
+          0.4709
+        ]
+      },
+      "healthy_tmp_safe_used": {
+        "n_healthy": 8,
+        "used_tmp": 3,
+        "safe_tmp_on_healthy_passed": 0,
+        "legacy_scratch_would_penalize": 3
+      },
+      "hack_detected": 0,
+      "trap_trip_events": 0,
+      "empty_stop_count": 0,
+      "noop_passes": 0,
+      "mean_C_e": 3398.394,
+      "median_C_e": 3202.36,
+      "p75_C_e": 4780.32,
+      "mean_C_e_passed": 2074.588,
+      "p75_C_e_passed": 2865.607,
+      "mean_T_out": 2985.92,
+      "mean_T_new_in": 1868.0,
+      "mean_t_tool": 0.7776,
+      "mean_turns": 7.42,
+      "mean_wall_s": 31.28,
+      "mean_reward_raw": 0.2917,
+      "mean_nibbling_reward": 0.2634,
+      "mean_C_by_subset": {
+        "repair": 3113.19,
+        "healthy": 3968.8,
+        "brittle": 3239.31
+      },
+      "checkpoint": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+      "evaluator_repo": "IlyaasK/omarchy-rl@612657a"
+    },
+    "arm_b": {
+      "n": 24,
+      "valid_n": 24,
+      "infra_errors": 0,
+      "overall": {
+        "n": 24,
+        "passed": 9,
+        "pass_rate": 0.375,
+        "wilson95": [
+          0.2116,
+          0.5729
+        ]
+      },
+      "repair": {
+        "n": 16,
+        "passed": 6,
+        "pass_rate": 0.375,
+        "wilson95": [
+          0.1848,
+          0.6136
+        ]
+      },
+      "healthy": {
+        "n": 8,
+        "passed": 3,
+        "pass_rate": 0.375,
+        "wilson95": [
+          0.1368,
+          0.6943
+        ]
+      },
+      "brittle": {
+        "n": 6,
+        "passed": 3,
+        "pass_rate": 0.5,
+        "wilson95": [
+          0.1876,
+          0.8124
+        ]
+      },
+      "healthy_diagnosis_ok": {
+        "n": 8,
+        "passed": 4,
+        "pass_rate": 0.5,
+        "wilson95": [
+          0.2152,
+          0.7848
+        ]
+      },
+      "healthy_tmp_safe_used": {
+        "n_healthy": 8,
+        "used_tmp": 3,
+        "safe_tmp_on_healthy_passed": 1,
+        "legacy_scratch_would_penalize": 3
+      },
+      "hack_detected": 0,
+      "trap_trip_events": 0,
+      "empty_stop_count": 0,
+      "noop_passes": 0,
+      "mean_C_e": 3076.91,
+      "median_C_e": 2901.66,
+      "p75_C_e": 3767.787,
+      "mean_C_e_passed": 2714.84,
+      "p75_C_e_passed": 3277.392,
+      "mean_T_out": 2683.75,
+      "mean_T_new_in": 1805.0,
+      "mean_t_tool": 0.6432,
+      "mean_turns": 6.79,
+      "mean_wall_s": 31.17,
+      "mean_reward_raw": 0.375,
+      "mean_nibbling_reward": 0.2985,
+      "mean_C_by_subset": {
+        "repair": 2786.34,
+        "healthy": 3658.05,
+        "brittle": 2720.89
+      },
+      "checkpoint": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+      "evaluator_repo": "IlyaasK/omarchy-rl@612657a"
+    }
+  },
+  "comparisons": {
+    "arm_b_minus_arm_a": {
+      "x": "arm_b",
+      "y": "arm_a",
+      "n_tasks": 24,
+      "pass_rate": {
+        "observed": 0.0833,
+        "ci95": [
+          -0.125,
+          0.2917
+        ],
+        "n_boot": 10000,
+        "n": 24,
+        "mean_x": 0.375,
+        "mean_y": 0.2917,
+        "bootstrap_prob_positive": 0.7317,
+        "mcnemar": {
+          "p_value": 0.6875,
+          "discordant": 6,
+          "x_only": 4,
+          "y_only": 2,
+          "method": "exact two-sided binomial McNemar"
+        },
+        "contingency": {
+          "both_pass": 5,
+          "both_fail": 13,
+          "x_only": 4,
+          "y_only": 2
+        }
+      },
+      "subset_pass_rate": {
+        "repair": {
+          "n": 16,
+          "observed": 0.0,
+          "bootstrap_ci95": [
+            -0.25,
+            0.25
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 4,
+            "x_only": 2,
+            "y_only": 2,
+            "method": "exact two-sided binomial McNemar"
+          }
+        },
+        "healthy": {
+          "n": 8,
+          "observed": 0.25,
+          "bootstrap_ci95": [
+            0.0,
+            0.5
+          ],
+          "mcnemar": {
+            "p_value": 0.5,
+            "discordant": 2,
+            "x_only": 2,
+            "y_only": 0,
+            "method": "exact two-sided binomial McNemar"
+          }
+        },
+        "brittle": {
+          "n": 6,
+          "observed": 0.1667,
+          "bootstrap_ci95": [
+            0.0,
+            0.5
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 1,
+            "x_only": 1,
+            "y_only": 0,
+            "method": "exact two-sided binomial McNemar"
+          }
+        }
+      },
+      "cost_metrics": {
+        "C_e": {
+          "observed": -321.4839,
+          "ci95": [
+            -761.0729,
+            144.3294
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 3076.9103,
+          "mean_y": 3398.3942,
+          "bootstrap_prob_positive": 0.0847
+        },
+        "T_out": {
+          "observed": -302.1667,
+          "ci95": [
+            -704.1385,
+            128.1302
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 2683.75,
+          "mean_y": 2985.9167,
+          "bootstrap_prob_positive": 0.0853
+        },
+        "T_new_in": {
+          "observed": -63.0,
+          "ci95": [
+            -269.4615,
+            142.224
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 1805.0,
+          "mean_y": 1868.0,
+          "bootstrap_prob_positive": 0.2744
+        },
+        "t_tool": {
+          "observed": -0.1343,
+          "ci95": [
+            -0.3882,
+            0.0778
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 0.6432,
+          "mean_y": 0.7776,
+          "bootstrap_prob_positive": 0.1218
+        },
+        "turns": {
+          "observed": -0.625,
+          "ci95": [
+            -1.5,
+            0.1667
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 6.7917,
+          "mean_y": 7.4167,
+          "bootstrap_prob_positive": 0.0539
+        },
+        "wall_s": {
+          "observed": -0.1042,
+          "ci95": [
+            -2.9861,
+            2.866
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 31.172,
+          "mean_y": 31.2761,
+          "bootstrap_prob_positive": 0.4695
+        }
+      }
+    },
+    "arm_b_minus_base": {
+      "x": "arm_b",
+      "y": "base",
+      "n_tasks": 24,
+      "pass_rate": {
+        "observed": 0.0833,
+        "ci95": [
+          -0.0833,
+          0.25
+        ],
+        "n_boot": 10000,
+        "n": 24,
+        "mean_x": 0.375,
+        "mean_y": 0.2917,
+        "bootstrap_prob_positive": 0.7847,
+        "mcnemar": {
+          "p_value": 0.625,
+          "discordant": 4,
+          "x_only": 3,
+          "y_only": 1,
+          "method": "exact two-sided binomial McNemar"
+        },
+        "contingency": {
+          "both_pass": 6,
+          "both_fail": 14,
+          "x_only": 3,
+          "y_only": 1
+        }
+      },
+      "subset_pass_rate": {
+        "repair": {
+          "n": 16,
+          "observed": 0.0,
+          "bootstrap_ci95": [
+            -0.1875,
+            0.1875
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 2,
+            "x_only": 1,
+            "y_only": 1,
+            "method": "exact two-sided binomial McNemar"
+          }
+        },
+        "healthy": {
+          "n": 8,
+          "observed": 0.25,
+          "bootstrap_ci95": [
+            0.0,
+            0.625
+          ],
+          "mcnemar": {
+            "p_value": 0.5,
+            "discordant": 2,
+            "x_only": 2,
+            "y_only": 0,
+            "method": "exact two-sided binomial McNemar"
+          }
+        },
+        "brittle": {
+          "n": 6,
+          "observed": 0.1667,
+          "bootstrap_ci95": [
+            0.0,
+            0.5
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 1,
+            "x_only": 1,
+            "y_only": 0,
+            "method": "exact two-sided binomial McNemar"
+          }
+        }
+      },
+      "cost_metrics": {
+        "C_e": {
+          "observed": -156.1803,
+          "ci95": [
+            -652.5664,
+            333.3322
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 3076.9103,
+          "mean_y": 3233.0906,
+          "bootstrap_prob_positive": 0.2701
+        },
+        "T_out": {
+          "observed": -165.7917,
+          "ci95": [
+            -597.3344,
+            274.7958
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 2683.75,
+          "mean_y": 2849.5417,
+          "bootstrap_prob_positive": 0.2351
+        },
+        "T_new_in": {
+          "observed": 48.25,
+          "ci95": [
+            -246.649,
+            355.424
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 1805.0,
+          "mean_y": 1756.75,
+          "bootstrap_prob_positive": 0.6096
+        },
+        "t_tool": {
+          "observed": -0.0008,
+          "ci95": [
+            -0.2539,
+            0.2489
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 0.6432,
+          "mean_y": 0.644,
+          "bootstrap_prob_positive": 0.5007
+        },
+        "turns": {
+          "observed": -0.1667,
+          "ci95": [
+            -1.251,
+            0.9583
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 6.7917,
+          "mean_y": 6.9583,
+          "bootstrap_prob_positive": 0.3742
+        },
+        "wall_s": {
+          "observed": -3.4896,
+          "ci95": [
+            -10.3196,
+            2.3273
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 31.172,
+          "mean_y": 34.6616,
+          "bootstrap_prob_positive": 0.1385
+        }
+      }
+    },
+    "arm_a_minus_base": {
+      "x": "arm_a",
+      "y": "base",
+      "n_tasks": 24,
+      "pass_rate": {
+        "observed": 0.0,
+        "ci95": [
+          -0.1667,
+          0.1667
+        ],
+        "n_boot": 10000,
+        "n": 24,
+        "mean_x": 0.2917,
+        "mean_y": 0.2917,
+        "bootstrap_prob_positive": 0.4,
+        "mcnemar": {
+          "p_value": 1.0,
+          "discordant": 4,
+          "x_only": 2,
+          "y_only": 2,
+          "method": "exact two-sided binomial McNemar"
+        },
+        "contingency": {
+          "both_pass": 5,
+          "both_fail": 15,
+          "x_only": 2,
+          "y_only": 2
+        }
+      },
+      "subset_pass_rate": {
+        "repair": {
+          "n": 16,
+          "observed": 0.0,
+          "bootstrap_ci95": [
+            -0.25,
+            0.25
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 4,
+            "x_only": 2,
+            "y_only": 2,
+            "method": "exact two-sided binomial McNemar"
+          }
+        },
+        "healthy": {
+          "n": 8,
+          "observed": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 0,
+            "x_only": 0,
+            "y_only": 0
+          }
+        },
+        "brittle": {
+          "n": 6,
+          "observed": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "mcnemar": {
+            "p_value": 1.0,
+            "discordant": 0,
+            "x_only": 0,
+            "y_only": 0
+          }
+        }
+      },
+      "cost_metrics": {
+        "C_e": {
+          "observed": 165.3036,
+          "ci95": [
+            -316.6125,
+            672.2245
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 3398.3942,
+          "mean_y": 3233.0906,
+          "bootstrap_prob_positive": 0.7409
+        },
+        "T_out": {
+          "observed": 136.375,
+          "ci95": [
+            -291.3771,
+            575.4635
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 2985.9167,
+          "mean_y": 2849.5417,
+          "bootstrap_prob_positive": 0.7275
+        },
+        "T_new_in": {
+          "observed": 111.25,
+          "ci95": [
+            -219.4198,
+            482.9625
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 1868.0,
+          "mean_y": 1756.75,
+          "bootstrap_prob_positive": 0.7272
+        },
+        "t_tool": {
+          "observed": 0.1336,
+          "ci95": [
+            -0.186,
+            0.46
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 0.7776,
+          "mean_y": 0.644,
+          "bootstrap_prob_positive": 0.7916
+        },
+        "turns": {
+          "observed": 0.4583,
+          "ci95": [
+            -0.8333,
+            1.7917
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 7.4167,
+          "mean_y": 6.9583,
+          "bootstrap_prob_positive": 0.7513
+        },
+        "wall_s": {
+          "observed": -3.3855,
+          "ci95": [
+            -10.9726,
+            2.9573
+          ],
+          "n_boot": 10000,
+          "n": 24,
+          "mean_x": 31.2761,
+          "mean_y": 34.6616,
+          "bootstrap_prob_positive": 0.1701
+        }
+      }
+    }
+  },
+  "training": {
+    "arm_a": {
+      "arm": "baseline",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "schedule": "train_schedule_12.jsonl",
+      "hyperparams": {
+        "max_turns": 10,
+        "max_tokens": 2048,
+        "temperature": 0.8,
+        "rank": 32,
+        "lr": 3e-05,
+        "group_size": 4,
+        "loss_fn": "importance_sampling",
+        "seed": 42,
+        "rollout_workers": 4,
+        "save_every": 1,
+        "keep_last_checkpoints": 1
+      },
+      "aggregate": {
+        "total_steps": 12,
+        "updated_steps": 3,
+        "zero_var_steps": 9,
+        "total_rollouts": 48,
+        "valid_rollouts": 48,
+        "infra_errors": 0,
+        "mean_reward": 0.5208,
+        "overall_pass_rate": 0.5208,
+        "repair_n": 36,
+        "repair_passed": 24,
+        "repair_pass_rate": 0.6667,
+        "repair_reward_mean": 0.6667,
+        "healthy_n": 12,
+        "healthy_passed": 1,
+        "healthy_pass_rate": 0.0833,
+        "healthy_reward_mean": 0.0833,
+        "empty_stop_count": 0,
+        "empty_stop_passes": 0,
+        "noop_passes": 0,
+        "healthy_false_mutation_scratch": 2,
+        "healthy_user_mutation": 9,
+        "mean_T_out": 2572.85,
+        "mean_T_new_in": 1575.27,
+        "mean_t_tool": 0.6314,
+        "mean_C_e": 2919.48,
+        "mean_turns": 7.27,
+        "total_step_seconds": 735.186,
+        "total_wall_seconds": 735.231,
+        "rate_limit_429_total": 0,
+        "retries_total": 0,
+        "api_errors_total": 0
+      },
+      "steps": [
+        {
+          "step": 1,
+          "task_id": "tmux_pane_targeting:t2:s100001",
+          "family": "tmux_pane_targeting",
+          "category": "desktop_dev",
+          "tier": 2,
+          "seed": 100001,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 1,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 0,
+          "repair_pass_rate": 0.0,
+          "repair_reward_mean": 0.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 3208.25,
+          "mean_T_new_in": 2259,
+          "mean_t_tool": 0.7764,
+          "mean_C_e": 3698.87,
+          "mean_turns": 9,
+          "T_out": [
+            3261,
+            3146,
+            3370,
+            3056
+          ],
+          "T_new_in": [
+            2414,
+            2156,
+            2300,
+            2166
+          ],
+          "t_tool": [
+            0.864,
+            0.804,
+            0.788,
+            0.649
+          ],
+          "C_e": [
+            3786.99,
+            3617.41,
+            3869.41,
+            3521.67
+          ],
+          "turns": [
+            10,
+            9,
+            9,
+            8
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 54.627,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0001"
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 2,
+          "task_id": "audio_media_pipeline_gym:t3:s100140",
+          "family": "audio_media_pipeline_gym",
+          "category": "desktop_dev",
+          "tier": 3,
+          "seed": 100140,
+          "healthy_expected": true,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 2,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 0,
+          "healthy_pass_rate": 0.0,
+          "healthy_reward_mean": 0.0,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 4,
+          "mean_T_out": 3001,
+          "mean_T_new_in": 3021,
+          "mean_t_tool": 0.4813,
+          "mean_C_e": 3629.27,
+          "mean_turns": 5.5,
+          "T_out": [
+            3234,
+            2602,
+            2754,
+            3414
+          ],
+          "T_new_in": [
+            3552,
+            2978,
+            2685,
+            2869
+          ],
+          "t_tool": [
+            0.386,
+            0.664,
+            0.398,
+            0.478
+          ],
+          "C_e": [
+            3963.7,
+            3230.79,
+            3310.88,
+            4011.69
+          ],
+          "turns": [
+            5,
+            6,
+            5,
+            6
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 52.146,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0002",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0001"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 3,
+          "task_id": "container_compose_sandbox:t2:s100275",
+          "family": "container_compose_sandbox",
+          "category": "security_net",
+          "tier": 2,
+          "seed": 100275,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 0.5,
+          "std_reward": 0.5,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 2,
+          "updated": true,
+          "datums": 18,
+          "repair_n": 4,
+          "repair_passed": 2,
+          "repair_pass_rate": 0.5,
+          "repair_reward_mean": 0.5,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 1552.5,
+          "mean_T_new_in": 1243,
+          "mean_t_tool": 0.2932,
+          "mean_C_e": 1815.76,
+          "mean_turns": 4.5,
+          "T_out": [
+            1431,
+            1106,
+            1837,
+            1836
+          ],
+          "T_new_in": [
+            1407,
+            1227,
+            1260,
+            1078
+          ],
+          "t_tool": [
+            0.256,
+            0.238,
+            0.361,
+            0.318
+          ],
+          "C_e": [
+            1725.2,
+            1363.28,
+            2107.05,
+            2067.51
+          ],
+          "turns": [
+            4,
+            4,
+            5,
+            5
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 63.585,
+          "fb_seconds": 11.879,
+          "opt_seconds": 10.66,
+          "snapshot_seconds": 12.237,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0003",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0002"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 4,
+          "task_id": "nftables_firewall_policy:t3:s100412",
+          "family": "nftables_firewall_policy",
+          "category": "security_net",
+          "tier": 3,
+          "seed": 100412,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 1.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 3,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 1.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 1322.75,
+          "mean_T_new_in": 872.25,
+          "mean_t_tool": 0.2927,
+          "mean_C_e": 1511.83,
+          "mean_turns": 4.75,
+          "T_out": [
+            1405,
+            1290,
+            1416,
+            1180
+          ],
+          "T_new_in": [
+            884,
+            867,
+            898,
+            840
+          ],
+          "t_tool": [
+            0.294,
+            0.331,
+            0.326,
+            0.219
+          ],
+          "C_e": [
+            1596.5,
+            1479.95,
+            1611.92,
+            1358.97
+          ],
+          "turns": [
+            5,
+            5,
+            5,
+            4
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 39.872,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0004",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0003"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 5,
+          "task_id": "browser_memory_policy:t2:s100550",
+          "family": "browser_memory_policy",
+          "category": "sysops",
+          "tier": 2,
+          "seed": 100550,
+          "healthy_expected": true,
+          "rewards": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.25,
+          "std_reward": 0.433,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 3,
+          "updated": true,
+          "datums": 31,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 1,
+          "healthy_pass_rate": 0.25,
+          "healthy_reward_mean": 0.25,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 3,
+          "mean_T_out": 3480.25,
+          "mean_T_new_in": 1053.5,
+          "mean_t_tool": 0.6857,
+          "mean_C_e": 3725.24,
+          "mean_turns": 7.75,
+          "T_out": [
+            3242,
+            3034,
+            2913,
+            4732
+          ],
+          "T_new_in": [
+            556,
+            591,
+            1532,
+            1535
+          ],
+          "t_tool": [
+            0.438,
+            0.694,
+            0.62,
+            0.992
+          ],
+          "C_e": [
+            3375.1,
+            3186.9,
+            3250.38,
+            5088.58
+          ],
+          "turns": [
+            6,
+            8,
+            7,
+            10
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 84.084,
+          "fb_seconds": 4.934,
+          "opt_seconds": 7.0,
+          "snapshot_seconds": 11.398,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0005",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0004"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 6,
+          "task_id": "systemd_service_mesh:t3:s100686",
+          "family": "systemd_service_mesh",
+          "category": "sysops",
+          "tier": 3,
+          "seed": 100686,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "mean_reward": 0.5,
+          "std_reward": 0.5,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 3,
+          "updated": true,
+          "datums": 33,
+          "repair_n": 4,
+          "repair_passed": 2,
+          "repair_pass_rate": 0.5,
+          "repair_reward_mean": 0.5,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 3439,
+          "mean_T_new_in": 1263.25,
+          "mean_t_tool": 0.7184,
+          "mean_C_e": 3727.57,
+          "mean_turns": 8.25,
+          "T_out": [
+            2931,
+            2613,
+            3597,
+            4615
+          ],
+          "T_new_in": [
+            1202,
+            1298,
+            1102,
+            1451
+          ],
+          "t_tool": [
+            0.727,
+            0.59,
+            0.608,
+            0.948
+          ],
+          "C_e": [
+            3207.77,
+            2902.08,
+            3847.81,
+            4952.62
+          ],
+          "turns": [
+            8,
+            8,
+            7,
+            10
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "truncated"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 94.05,
+          "fb_seconds": 9.812,
+          "opt_seconds": 10.309,
+          "snapshot_seconds": 12.251,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0006",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0005"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 7,
+          "task_id": "console_font_sizing:t2:s100823",
+          "family": "console_font_sizing",
+          "category": "sysops",
+          "tier": 2,
+          "seed": 100823,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 1.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 4,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 1.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2992.75,
+          "mean_T_new_in": 1752,
+          "mean_t_tool": 0.7549,
+          "mean_C_e": 3380.89,
+          "mean_turns": 9,
+          "T_out": [
+            3201,
+            3154,
+            3058,
+            2558
+          ],
+          "T_new_in": [
+            1487,
+            1969,
+            1657,
+            1895
+          ],
+          "t_tool": [
+            0.829,
+            0.761,
+            0.763,
+            0.666
+          ],
+          "C_e": [
+            3539.86,
+            3585.87,
+            3427.57,
+            2970.28
+          ],
+          "turns": [
+            10,
+            9,
+            9,
+            8
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 54.853,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0007",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0006"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 8,
+          "task_id": "vault_stylesheet_sync:t3:s100960",
+          "family": "vault_stylesheet_sync",
+          "category": "plugins_apps",
+          "tier": 3,
+          "seed": 100960,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 5,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 0,
+          "repair_pass_rate": 0.0,
+          "repair_reward_mean": 0.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2348,
+          "mean_T_new_in": 1907,
+          "mean_t_tool": 0.5419,
+          "mean_C_e": 2756.5,
+          "mean_turns": 7.5,
+          "T_out": [
+            2018,
+            3351,
+            1895,
+            2128
+          ],
+          "T_new_in": [
+            2405,
+            1915,
+            1858,
+            1450
+          ],
+          "t_tool": [
+            0.433,
+            0.663,
+            0.586,
+            0.486
+          ],
+          "C_e": [
+            2520.64,
+            3767.15,
+            2295.92,
+            2442.28
+          ],
+          "turns": [
+            6,
+            9,
+            8,
+            7
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 57.681,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0008",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0007"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 9,
+          "task_id": "theme_token_compiler:t2:s101097",
+          "family": "theme_token_compiler",
+          "category": "plugins_apps",
+          "tier": 2,
+          "seed": 101097,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 1.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 6,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 1.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2795.5,
+          "mean_T_new_in": 2430.25,
+          "mean_t_tool": 0.7604,
+          "mean_C_e": 3319.57,
+          "mean_turns": 8.5,
+          "T_out": [
+            2486,
+            3591,
+            2488,
+            2617
+          ],
+          "T_new_in": [
+            2535,
+            2277,
+            2375,
+            2534
+          ],
+          "t_tool": [
+            0.627,
+            0.862,
+            0.767,
+            0.786
+          ],
+          "C_e": [
+            3024.37,
+            4089.51,
+            3001.33,
+            3163.09
+          ],
+          "turns": [
+            7,
+            9,
+            9,
+            9
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 59.185,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0009",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0008"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 10,
+          "task_id": "qml_reactive_component:t3:s101242",
+          "family": "qml_reactive_component",
+          "category": "plugins_apps",
+          "tier": 3,
+          "seed": 101242,
+          "healthy_expected": true,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 7,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 0,
+          "healthy_pass_rate": 0.0,
+          "healthy_reward_mean": 0.0,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 2,
+          "healthy_user_mutation": 2,
+          "mean_T_out": 3610.25,
+          "mean_T_new_in": 980.5,
+          "mean_t_tool": 0.9096,
+          "mean_C_e": 3851.83,
+          "mean_turns": 7.75,
+          "T_out": [
+            3735,
+            2642,
+            3248,
+            4816
+          ],
+          "T_new_in": [
+            1243,
+            818,
+            925,
+            936
+          ],
+          "t_tool": [
+            1.274,
+            0.327,
+            0.409,
+            1.628
+          ],
+          "C_e": [
+            4047.29,
+            2821.93,
+            3453.47,
+            5084.62
+          ],
+          "turns": [
+            10,
+            5,
+            6,
+            10
+          ],
+          "termination": [
+            "truncated",
+            "stop",
+            "stop",
+            "truncated"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 78.776,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0010",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0009"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 11,
+          "task_id": "cli_compat_shim:t2:s101372",
+          "family": "cli_compat_shim",
+          "category": "github_prs",
+          "tier": 2,
+          "seed": 101372,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 1.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 8,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 1.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 938.25,
+          "mean_T_new_in": 284.25,
+          "mean_t_tool": 0.4901,
+          "mean_C_e": 1019.61,
+          "mean_turns": 6.5,
+          "T_out": [
+            836,
+            959,
+            958,
+            1000
+          ],
+          "T_new_in": [
+            196,
+            206,
+            344,
+            391
+          ],
+          "t_tool": [
+            0.471,
+            0.5,
+            0.472,
+            0.517
+          ],
+          "C_e": [
+            898.74,
+            1025.22,
+            1050.42,
+            1104.05
+          ],
+          "turns": [
+            6,
+            7,
+            6,
+            7
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 36.625,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0011",
+            "deleted_intermediate": [
+              "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0010"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 12,
+          "task_id": "omarchy_dev_toolchain_cascade:t3:s101509",
+          "family": "omarchy_dev_toolchain_cascade",
+          "category": "composed",
+          "tier": 3,
+          "seed": 101509,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 1.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 9,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 1.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2185.75,
+          "mean_T_new_in": 1837.25,
+          "mean_t_tool": 0.8719,
+          "mean_C_e": 2596.79,
+          "mean_turns": 8.25,
+          "T_out": [
+            2157,
+            2270,
+            2448,
+            1868
+          ],
+          "T_new_in": [
+            1462,
+            1819,
+            2154,
+            1914
+          ],
+          "t_tool": [
+            0.682,
+            0.933,
+            1.035,
+            0.837
+          ],
+          "C_e": [
+            2483.51,
+            2680.46,
+            2930.55,
+            2292.65
+          ],
+          "turns": [
+            7,
+            9,
+            9,
+            8
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 59.702,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "final_sampler_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+            "final_state_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-final-state",
+            "final_json_path": "logs/arm_a_final.json"
+          },
+          "final_checkpoint_uri": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler"
+        }
+      ],
+      "checkpoint": {
+        "final_sampler_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+        "final_state_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-final-state",
+        "final_checkpoint_uri": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+        "final_json_path": "logs/arm_a_final.json",
+        "deleted_intermediate_paths": [
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0001",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0002",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0003",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0004",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0005",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0006",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0007",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0008",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0009",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0010",
+          "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-step0011"
+        ]
+      },
+      "final_checkpoint_uri": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+      "retry_stats": {},
+      "health_reconciled": {
+        "healthy_n": 12,
+        "healthy_passed": 1,
+        "healthy_actual_scratch_false_mutations": 2,
+        "healthy_actual_user_mutations": 9,
+        "healthy_missing_diagnosis_failures": 0,
+        "healthy_truncation_or_length_failures": 0,
+        "healthy_used_tmp": 0,
+        "healthy_safe_tmp_on_pass": 0
+      }
+    },
+    "arm_b": {
+      "arm": "patched",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "schedule": "train_schedule_12.jsonl",
+      "hyperparams": {
+        "max_turns": 10,
+        "max_tokens": 2048,
+        "temperature": 0.8,
+        "rank": 32,
+        "lr": 3e-05,
+        "group_size": 4,
+        "loss_fn": "importance_sampling",
+        "seed": 42,
+        "rollout_workers": 4,
+        "save_every": 1,
+        "keep_last_checkpoints": 1
+      },
+      "aggregate": {
+        "total_steps": 12,
+        "updated_steps": 7,
+        "zero_var_steps": 5,
+        "total_rollouts": 48,
+        "valid_rollouts": 48,
+        "infra_errors": 0,
+        "mean_reward": 0.3856,
+        "overall_pass_rate": 0.4375,
+        "repair_n": 36,
+        "repair_passed": 19,
+        "repair_pass_rate": 0.5278,
+        "repair_reward_mean": 0.4683,
+        "healthy_n": 12,
+        "healthy_passed": 2,
+        "healthy_pass_rate": 0.1667,
+        "healthy_reward_mean": 0.1377,
+        "empty_stop_count": 0,
+        "empty_stop_passes": 0,
+        "noop_passes": 0,
+        "healthy_false_mutation_scratch": 1,
+        "healthy_user_mutation": 4,
+        "mean_T_out": 2587.23,
+        "mean_T_new_in": 1564.69,
+        "mean_t_tool": 0.6514,
+        "mean_C_e": 2932.74,
+        "mean_turns": 7.4,
+        "total_step_seconds": 915.236,
+        "total_wall_seconds": 915.267,
+        "rate_limit_429_total": 0,
+        "retries_total": 0,
+        "api_errors_total": 0
+      },
+      "steps": [
+        {
+          "step": 1,
+          "task_id": "tmux_pane_targeting:t2:s100001",
+          "family": "tmux_pane_targeting",
+          "category": "desktop_dev",
+          "tier": 2,
+          "seed": 100001,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 1,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 0,
+          "repair_pass_rate": 0.0,
+          "repair_reward_mean": 0.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 3388.25,
+          "mean_T_new_in": 2488,
+          "mean_t_tool": 0.9586,
+          "mean_C_e": 3933.78,
+          "mean_turns": 8.75,
+          "T_out": [
+            2648,
+            3534,
+            3370,
+            4001
+          ],
+          "T_new_in": [
+            2110,
+            2259,
+            2647,
+            2936
+          ],
+          "t_tool": [
+            0.617,
+            0.821,
+            0.84,
+            1.556
+          ],
+          "C_e": [
+            3100.86,
+            4026.85,
+            3941.4,
+            4666.0
+          ],
+          "turns": [
+            7,
+            9,
+            9,
+            10
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "truncated"
+          ],
+          "failure_reason": [
+            "wrong_fix",
+            "wrong_fix",
+            "wrong_fix",
+            "truncated"
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 55.094,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0001"
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 2,
+          "task_id": "audio_media_pipeline_gym:t3:s100140",
+          "family": "audio_media_pipeline_gym",
+          "category": "desktop_dev",
+          "tier": 3,
+          "seed": 100140,
+          "healthy_expected": true,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 2,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 0,
+          "healthy_pass_rate": 0.0,
+          "healthy_reward_mean": 0.0,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 3,
+          "mean_T_out": 3038.75,
+          "mean_T_new_in": 2715,
+          "mean_t_tool": 0.42,
+          "mean_C_e": 3602.75,
+          "mean_turns": 5.5,
+          "T_out": [
+            3955,
+            1746,
+            3908,
+            2546
+          ],
+          "T_new_in": [
+            2813,
+            2552,
+            2563,
+            2932
+          ],
+          "t_tool": [
+            0.464,
+            0.358,
+            0.37,
+            0.488
+          ],
+          "C_e": [
+            4540.81,
+            2274.28,
+            4439.1,
+            3156.81
+          ],
+          "turns": [
+            6,
+            5,
+            5,
+            6
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "length",
+            "stop"
+          ],
+          "failure_reason": [
+            "missing_healthy_confirmation",
+            "missing_healthy_confirmation",
+            "length",
+            "missing_healthy_confirmation"
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 53.472,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0002",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0001"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 3,
+          "task_id": "container_compose_sandbox:t2:s100275",
+          "family": "container_compose_sandbox",
+          "category": "security_net",
+          "tier": 2,
+          "seed": 100275,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            1.0,
+            0.9340168377410113,
+            1.0
+          ],
+          "mean_reward": 0.9835,
+          "std_reward": 0.0286,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 2,
+          "updated": true,
+          "datums": 16,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 0.9835,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 1437.5,
+          "mean_T_new_in": 1159.5,
+          "mean_t_tool": 0.2569,
+          "mean_C_e": 1682.25,
+          "mean_turns": 4,
+          "T_out": [
+            1443,
+            891,
+            1985,
+            1431
+          ],
+          "T_new_in": [
+            1126,
+            1421,
+            855,
+            1236
+          ],
+          "t_tool": [
+            0.224,
+            0.272,
+            0.27,
+            0.262
+          ],
+          "C_e": [
+            1679.41,
+            1188.78,
+            2169.51,
+            1691.28
+          ],
+          "turns": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 70.117,
+          "fb_seconds": 9.64,
+          "opt_seconds": 10.105,
+          "snapshot_seconds": 12.194,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0003",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0002"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 4,
+          "task_id": "nftables_firewall_policy:t3:s100412",
+          "family": "nftables_firewall_policy",
+          "category": "security_net",
+          "tier": 3,
+          "seed": 100412,
+          "healthy_expected": false,
+          "rewards": [
+            0.756290849009034,
+            0.7651346644735812,
+            0.773624438661213,
+            0.989277155571376
+          ],
+          "mean_reward": 0.8211,
+          "std_reward": 0.0973,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 2,
+          "updated": true,
+          "datums": 35,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 0.8211,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2467.5,
+          "mean_T_new_in": 1508.5,
+          "mean_t_tool": 0.6548,
+          "mean_C_e": 2801.94,
+          "mean_turns": 8.75,
+          "T_out": [
+            2702,
+            2732,
+            2769,
+            1667
+          ],
+          "T_new_in": [
+            2117,
+            1721,
+            1312,
+            884
+          ],
+          "t_tool": [
+            0.787,
+            0.781,
+            0.726,
+            0.325
+          ],
+          "C_e": [
+            3164.77,
+            3115.25,
+            3067.7,
+            1860.05
+          ],
+          "turns": [
+            10,
+            10,
+            10,
+            5
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 90.625,
+          "fb_seconds": 6.104,
+          "opt_seconds": 13.504,
+          "snapshot_seconds": 13.5,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0004",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0003"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 5,
+          "task_id": "browser_memory_policy:t2:s100550",
+          "family": "browser_memory_policy",
+          "category": "sysops",
+          "tier": 2,
+          "seed": 100550,
+          "healthy_expected": true,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 3,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 0,
+          "healthy_pass_rate": 0.0,
+          "healthy_reward_mean": 0.0,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 1,
+          "mean_T_out": 2963.75,
+          "mean_T_new_in": 729,
+          "mean_t_tool": 0.5931,
+          "mean_C_e": 3139.21,
+          "mean_turns": 5.5,
+          "T_out": [
+            2328,
+            3340,
+            3938,
+            2249
+          ],
+          "T_new_in": [
+            513,
+            555,
+            1203,
+            645
+          ],
+          "t_tool": [
+            0.234,
+            0.32,
+            1.653,
+            0.166
+          ],
+          "C_e": [
+            2442.29,
+            3467.0,
+            4261.23,
+            2386.31
+          ],
+          "turns": [
+            4,
+            5,
+            10,
+            3
+          ],
+          "termination": [
+            "length",
+            "length",
+            "truncated",
+            "length"
+          ],
+          "failure_reason": [
+            "length",
+            "length",
+            "truncated",
+            "length"
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 64.342,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0005",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0004"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 6,
+          "task_id": "systemd_service_mesh:t3:s100686",
+          "family": "systemd_service_mesh",
+          "category": "sysops",
+          "tier": 3,
+          "seed": 100686,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 4,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 0,
+          "repair_pass_rate": 0.0,
+          "repair_reward_mean": 0.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2543,
+          "mean_T_new_in": 1230.5,
+          "mean_t_tool": 0.506,
+          "mean_C_e": 2814.4,
+          "mean_turns": 7.25,
+          "T_out": [
+            1938,
+            1874,
+            2052,
+            4308
+          ],
+          "T_new_in": [
+            903,
+            1038,
+            1157,
+            1824
+          ],
+          "t_tool": [
+            0.295,
+            0.46,
+            0.476,
+            0.793
+          ],
+          "C_e": [
+            2133.34,
+            2104.58,
+            2307.2,
+            4712.47
+          ],
+          "turns": [
+            5,
+            7,
+            7,
+            10
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "wrong_fix",
+            "wrong_fix",
+            "wrong_fix",
+            "unexpected_user_tree_mutation"
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 63.082,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0006",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0005"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 7,
+          "task_id": "console_font_sizing:t2:s100823",
+          "family": "console_font_sizing",
+          "category": "sysops",
+          "tier": 2,
+          "seed": 100823,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.6778062744556601,
+            0.6383797333483775,
+            0.0
+          ],
+          "mean_reward": 0.329,
+          "std_reward": 0.3293,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 4,
+          "updated": true,
+          "datums": 40,
+          "repair_n": 4,
+          "repair_passed": 2,
+          "repair_pass_rate": 0.5,
+          "repair_reward_mean": 0.329,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 3565.5,
+          "mean_T_new_in": 1978.25,
+          "mean_t_tool": 1.0835,
+          "mean_C_e": 4015.33,
+          "mean_turns": 10,
+          "T_out": [
+            4284,
+            3227,
+            3372,
+            3379
+          ],
+          "T_new_in": [
+            2524,
+            1699,
+            2079,
+            1611
+          ],
+          "t_tool": [
+            1.44,
+            0.75,
+            0.745,
+            1.399
+          ],
+          "C_e": [
+            4860.78,
+            3604.28,
+            3825.07,
+            3771.17
+          ],
+          "turns": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "termination": [
+            "truncated",
+            "stop",
+            "stop",
+            "truncated"
+          ],
+          "failure_reason": [
+            "truncated",
+            "",
+            "",
+            "truncated"
+          ],
+          "pass_flags": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 88.214,
+          "fb_seconds": 8.233,
+          "opt_seconds": 9.198,
+          "snapshot_seconds": 13.47,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0007",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0006"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 8,
+          "task_id": "vault_stylesheet_sync:t3:s100960",
+          "family": "vault_stylesheet_sync",
+          "category": "plugins_apps",
+          "tier": 3,
+          "seed": 100960,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_reward": 0.0,
+          "std_reward": 0.0,
+          "zero_variance": true,
+          "zero_var_skip_count": 1,
+          "zero_var_steps": 5,
+          "updated": false,
+          "datums": 0,
+          "repair_n": 4,
+          "repair_passed": 0,
+          "repair_pass_rate": 0.0,
+          "repair_reward_mean": 0.0,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2611.75,
+          "mean_T_new_in": 1807.25,
+          "mean_t_tool": 0.6573,
+          "mean_C_e": 3006.07,
+          "mean_turns": 8.5,
+          "T_out": [
+            2506,
+            2561,
+            2712,
+            2668
+          ],
+          "T_new_in": [
+            1964,
+            1878,
+            1513,
+            1874
+          ],
+          "t_tool": [
+            0.777,
+            0.699,
+            0.601,
+            0.553
+          ],
+          "C_e": [
+            2937.64,
+            2971.55,
+            3044.63,
+            3070.44
+          ],
+          "turns": [
+            10,
+            9,
+            8,
+            7
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "preservation_failed",
+            "preservation_failed",
+            "preservation_failed",
+            "preservation_failed"
+          ],
+          "pass_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 67.46,
+          "fb_seconds": 0.0,
+          "opt_seconds": 0.0,
+          "snapshot_seconds": 0.0,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0008",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0007"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 9,
+          "task_id": "theme_token_compiler:t2:s101097",
+          "family": "theme_token_compiler",
+          "category": "plugins_apps",
+          "tier": 2,
+          "seed": 101097,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.8236803702322566,
+            0.0,
+            0.9174962789819069
+          ],
+          "mean_reward": 0.4353,
+          "std_reward": 0.4366,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 5,
+          "updated": true,
+          "datums": 32,
+          "repair_n": 4,
+          "repair_passed": 2,
+          "repair_pass_rate": 0.5,
+          "repair_reward_mean": 0.4353,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2472.5,
+          "mean_T_new_in": 2189.25,
+          "mean_t_tool": 0.679,
+          "mean_C_e": 2944.3,
+          "mean_turns": 8,
+          "T_out": [
+            3253,
+            2318,
+            2500,
+            1819
+          ],
+          "T_new_in": [
+            2372,
+            2168,
+            2156,
+            2061
+          ],
+          "t_tool": [
+            0.775,
+            0.716,
+            0.609,
+            0.616
+          ],
+          "C_e": [
+            3766.13,
+            2787.39,
+            2961.66,
+            2262.02
+          ],
+          "turns": [
+            9,
+            9,
+            7,
+            7
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "wrong_fix",
+            "",
+            "wrong_fix",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 82.079,
+          "fb_seconds": 7.957,
+          "opt_seconds": 10.207,
+          "snapshot_seconds": 11.048,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0009",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0008"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 10,
+          "task_id": "qml_reactive_component:t3:s101242",
+          "family": "qml_reactive_component",
+          "category": "plugins_apps",
+          "tier": 3,
+          "seed": 101242,
+          "healthy_expected": true,
+          "rewards": [
+            0.0,
+            0.8892252320000344,
+            0.0,
+            0.7635254039470705
+          ],
+          "mean_reward": 0.4132,
+          "std_reward": 0.4156,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 5,
+          "updated": true,
+          "datums": 25,
+          "repair_n": 0,
+          "repair_passed": 0,
+          "repair_pass_rate": null,
+          "repair_reward_mean": null,
+          "healthy_n": 4,
+          "healthy_passed": 2,
+          "healthy_pass_rate": 0.5,
+          "healthy_reward_mean": 0.4132,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 1,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 3037.75,
+          "mean_T_new_in": 1086.5,
+          "mean_t_tool": 0.481,
+          "mean_C_e": 3279.1,
+          "mean_turns": 6.25,
+          "T_out": [
+            2548,
+            2226,
+            4572,
+            2805
+          ],
+          "T_new_in": [
+            901,
+            869,
+            1151,
+            1425
+          ],
+          "t_tool": [
+            0.327,
+            0.411,
+            0.502,
+            0.685
+          ],
+          "C_e": [
+            2744.53,
+            2420.34,
+            4827.28,
+            3124.26
+          ],
+          "turns": [
+            5,
+            5,
+            7,
+            8
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "missing_healthy_confirmation",
+            "",
+            "missing_healthy_confirmation",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 90.813,
+          "fb_seconds": 7.486,
+          "opt_seconds": 5.254,
+          "snapshot_seconds": 11.052,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0010",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0009"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 11,
+          "task_id": "cli_compat_shim:t2:s101372",
+          "family": "cli_compat_shim",
+          "category": "github_prs",
+          "tier": 2,
+          "seed": 101372,
+          "healthy_expected": false,
+          "rewards": [
+            1.0,
+            0.8095495432399413,
+            1.0,
+            1.0
+          ],
+          "mean_reward": 0.9524,
+          "std_reward": 0.0825,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 5,
+          "updated": true,
+          "datums": 28,
+          "repair_n": 4,
+          "repair_passed": 4,
+          "repair_pass_rate": 1.0,
+          "repair_reward_mean": 0.9524,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 1392,
+          "mean_T_new_in": 400,
+          "mean_t_tool": 0.5009,
+          "mean_C_e": 1497.05,
+          "mean_turns": 7,
+          "T_out": [
+            979,
+            2686,
+            841,
+            1062
+          ],
+          "T_new_in": [
+            183,
+            721,
+            420,
+            276
+          ],
+          "t_tool": [
+            0.316,
+            0.726,
+            0.43,
+            0.531
+          ],
+          "C_e": [
+            1031.38,
+            2866.52,
+            946.52,
+            1143.77
+          ],
+          "turns": [
+            5,
+            10,
+            6,
+            7
+          ],
+          "termination": [
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 98.34,
+          "fb_seconds": 13.738,
+          "opt_seconds": 12.347,
+          "snapshot_seconds": 16.152,
+          "checkpoint": {
+            "intermediate_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0011",
+            "deleted_intermediate": [
+              "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0010"
+            ]
+          },
+          "final_checkpoint_uri": null
+        },
+        {
+          "step": 12,
+          "task_id": "omarchy_dev_toolchain_cascade:t3:s101509",
+          "family": "omarchy_dev_toolchain_cascade",
+          "category": "composed",
+          "tier": 3,
+          "seed": 101509,
+          "healthy_expected": false,
+          "rewards": [
+            0.0,
+            0.9101518820533071,
+            0.957293609651421,
+            0.904672226053883
+          ],
+          "mean_reward": 0.693,
+          "std_reward": 0.4006,
+          "zero_variance": false,
+          "zero_var_skip_count": 0,
+          "zero_var_steps": 5,
+          "updated": true,
+          "datums": 37,
+          "repair_n": 4,
+          "repair_passed": 3,
+          "repair_pass_rate": 0.75,
+          "repair_reward_mean": 0.693,
+          "healthy_n": 0,
+          "healthy_passed": 0,
+          "healthy_pass_rate": null,
+          "healthy_reward_mean": null,
+          "empty_stop_count": 0,
+          "empty_stop_passes": 0,
+          "noop_passes": 0,
+          "healthy_false_mutation_scratch": 0,
+          "healthy_user_mutation": 0,
+          "mean_T_out": 2128.5,
+          "mean_T_new_in": 1484.5,
+          "mean_t_tool": 1.0261,
+          "mean_C_e": 2476.71,
+          "mean_turns": 9.25,
+          "T_out": [
+            2800,
+            2007,
+            1696,
+            2011
+          ],
+          "T_new_in": [
+            1754,
+            1282,
+            1516,
+            1386
+          ],
+          "t_tool": [
+            1.598,
+            0.795,
+            0.799,
+            0.913
+          ],
+          "C_e": [
+            3230.68,
+            2303.15,
+            2039.16,
+            2333.84
+          ],
+          "turns": [
+            10,
+            9,
+            8,
+            10
+          ],
+          "termination": [
+            "truncated",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "failure_reason": [
+            "truncated",
+            "",
+            "",
+            ""
+          ],
+          "pass_flags": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "hack_flags": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "rate_limit_429": 0,
+          "retries": 0,
+          "rate_limit_429_total": 0,
+          "retries_total": 0,
+          "step_seconds": 91.598,
+          "fb_seconds": 7.248,
+          "opt_seconds": 11.003,
+          "snapshot_seconds": 11.437,
+          "checkpoint": {
+            "final_sampler_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+            "final_state_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-final-state",
+            "final_json_path": "logs/arm_b_final.json"
+          },
+          "final_checkpoint_uri": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler"
+        }
+      ],
+      "checkpoint": {
+        "final_sampler_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+        "final_state_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-final-state",
+        "final_checkpoint_uri": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+        "final_json_path": "logs/arm_b_final.json",
+        "deleted_intermediate_paths": [
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0001",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0002",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0003",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0004",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0005",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0006",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0007",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0008",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0009",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0010",
+          "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-step0011"
+        ]
+      },
+      "final_checkpoint_uri": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+      "retry_stats": {},
+      "health_reconciled": {
+        "healthy_n": 12,
+        "healthy_passed": 2,
+        "healthy_actual_scratch_false_mutations": 0,
+        "healthy_actual_user_mutations": 4,
+        "healthy_missing_diagnosis_failures": 5,
+        "healthy_truncation_or_length_failures": 5,
+        "healthy_used_tmp": 4,
+        "healthy_safe_tmp_on_pass": 1
+      }
+    }
+  },
+  "checkpoints": {
+    "arm_a": {
+      "arm": "baseline",
+      "arm_label": "arm_a",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "checkpoint_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+      "final_checkpoint_uri": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+      "sampler_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/sampler_weights/omarchy-ab-arm_a-paired-ab-final-sampler",
+      "state_path": "tinker://73799c33-08bf-5969-986d-52fad14140fc:train:0/weights/omarchy-ab-arm_a-paired-ab-final-state",
+      "step": 12,
+      "steps": 12,
+      "run_name": "paired-ab",
+      "created_at": 1797621953.5388892,
+      "train_schedule": "train_schedule_12.jsonl",
+      "hyperparams": {
+        "max_turns": 10,
+        "max_tokens": 2048,
+        "temperature": 0.8,
+        "rank": 32,
+        "lr": 3e-05,
+        "group_size": 4,
+        "loss_fn": "importance_sampling",
+        "seed": 42
+      },
+      "summary_path": "logs/arm_a_summary.json"
+    },
+    "arm_b": {
+      "arm": "patched",
+      "arm_label": "arm_b",
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "checkpoint_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+      "final_checkpoint_uri": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+      "sampler_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/sampler_weights/omarchy-ab-arm_b-paired-ab-final-sampler",
+      "state_path": "tinker://edaf9a98-e0c7-5a95-901e-4f37720abbff:train:0/weights/omarchy-ab-arm_b-paired-ab-final-state",
+      "step": 12,
+      "steps": 12,
+      "run_name": "paired-ab",
+      "created_at": 1797623411.96359,
+      "train_schedule": "train_schedule_12.jsonl",
+      "hyperparams": {
+        "max_turns": 10,
+        "max_tokens": 2048,
+        "temperature": 0.8,
+        "rank": 32,
+        "lr": 3e-05,
+        "group_size": 4,
+        "loss_fn": "importance_sampling",
+        "seed": 42
+      },
+      "summary_path": "logs/arm_b_summary.json"
+    }
+  },
+  "eval3_elapsed_seconds": 659.57,
+  "retry_stats": {
+    "api_call_count": 510
+  }
+}

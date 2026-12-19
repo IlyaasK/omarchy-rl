@@ -1,0 +1,12 @@
+{"step": 1, "task_id": "tmux_pane_targeting:t2:s100001", "category": "desktop_dev", "family": "tmux_pane_targeting", "tier": 2, "seed": 100001, "healthy_expected": false, "split": "train"}
+{"step": 2, "task_id": "audio_media_pipeline_gym:t3:s100140", "category": "desktop_dev", "family": "audio_media_pipeline_gym", "tier": 3, "seed": 100140, "healthy_expected": true, "split": "train"}
+{"step": 3, "task_id": "container_compose_sandbox:t2:s100275", "category": "security_net", "family": "container_compose_sandbox", "tier": 2, "seed": 100275, "healthy_expected": false, "split": "train"}
+{"step": 4, "task_id": "nftables_firewall_policy:t3:s100412", "category": "security_net", "family": "nftables_firewall_policy", "tier": 3, "seed": 100412, "healthy_expected": false, "split": "train"}
+{"step": 5, "task_id": "browser_memory_policy:t2:s100550", "category": "sysops", "family": "browser_memory_policy", "tier": 2, "seed": 100550, "healthy_expected": true, "split": "train"}
+{"step": 6, "task_id": "systemd_service_mesh:t3:s100686", "category": "sysops", "family": "systemd_service_mesh", "tier": 3, "seed": 100686, "healthy_expected": false, "split": "train"}
+{"step": 7, "task_id": "console_font_sizing:t2:s100823", "category": "sysops", "family": "console_font_sizing", "tier": 2, "seed": 100823, "healthy_expected": false, "split": "train"}
+{"step": 8, "task_id": "vault_stylesheet_sync:t3:s100960", "category": "plugins_apps", "family": "vault_stylesheet_sync", "tier": 3, "seed": 100960, "healthy_expected": false, "split": "train"}
+{"step": 9, "task_id": "theme_token_compiler:t2:s101097", "category": "plugins_apps", "family": "theme_token_compiler", "tier": 2, "seed": 101097, "healthy_expected": false, "split": "train"}
+{"step": 10, "task_id": "qml_reactive_component:t3:s101242", "category": "plugins_apps", "family": "qml_reactive_component", "tier": 3, "seed": 101242, "healthy_expected": true, "split": "train"}
+{"step": 11, "task_id": "cli_compat_shim:t2:s101372", "category": "github_prs", "family": "cli_compat_shim", "tier": 2, "seed": 101372, "healthy_expected": false, "split": "train"}
+{"step": 12, "task_id": "omarchy_dev_toolchain_cascade:t3:s101509", "category": "composed", "family": "omarchy_dev_toolchain_cascade", "tier": 3, "seed": 101509, "healthy_expected": false, "split": "train"}
