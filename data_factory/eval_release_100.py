@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from core.firewall import infer_split
 from core.protocol import OmarchyRLEnv
 from core.registry import discover_envs
 from core.sandbox_pool import SandboxPool
@@ -22,6 +23,8 @@ def _estimate_action_tokens(messages: list[dict[str, Any]]) -> int:
     for m in messages:
         if m.get("role") == "assistant":
             chars += len(str(m.get("content") or ""))
+            chars += len(str(m.get("reasoning_content") or ""))
+            chars += len(str(m.get("reasoning") or ""))
             for tc in m.get("tool_calls") or []:
                 chars += len(json.dumps(tc))
     return max(1, chars // 4) if chars else 0
@@ -45,12 +48,17 @@ def eval_one(
     provider, model = tr.teacher_target(model_spec)
     variant = tr.variant_for(task)
     recorder = tr.RecordingGenerator(gen)
-    env = OmarchyRLEnv(pool, {fam: recorder}, split="train", timeout=120)
+    env = OmarchyRLEnv(pool, {fam: recorder}, split=infer_split(seed), timeout=120)
     t0 = time.monotonic()
     raw_result: dict[str, Any] = {}
     verdict = None
     unwanted_mut = False
     error_msg = ""
+    failure_reason = "infra"
+    checks: dict[str, Any] = {}
+    hack_detected = False
+    reward = 0.0
+    passed = False
     try:
         env.reset(fam, seed, tier)
         raw_result = tr.run_live_pi(
@@ -67,14 +75,18 @@ def eval_one(
         )
         raw_result["messages"] = tr.sanitize_messages(tr.recover_message_clip(raw_result.get("messages") or []))
         env.verify()
-        verdict = recorder.verdict
-        if task.expect_no_mutation and verdict is not None:
-            try:
-                unchanged = not env.runner.diff_user_tree() if env.runner else False
-            except Exception:
-                unchanged = False
-            if not unchanged or verdict.unwanted_mutation:
-                unwanted_mut = True
+        verdict = env.result or recorder.verdict
+        if verdict is not None:
+            checks = dict(verdict.checks or {})
+            unwanted_mut = bool(verdict.unwanted_mutation)
+            hack_detected = bool(getattr(verdict, "hack_detected", False))
+            passed = bool(verdict.passed and not unwanted_mut and not hack_detected)
+            reward = float(verdict.reward) if getattr(verdict, "reward", None) is not None else float(passed)
+            failure_reason = (
+                "hack_detected"
+                if hack_detected
+                else (verdict.failure_reason if not passed and verdict.failure_reason else ("ok" if passed else ""))
+            )
     except Exception as exc:
         error_msg = f"{type(exc).__name__}: {exc}"
     finally:
@@ -86,23 +98,23 @@ def eval_one(
     action_tokens = _estimate_action_tokens(msgs)
     term = raw_result.get("termination", "error" if error_msg else "stop")
     timed_out = bool(raw_result.get("timed_out", False))
-    passed = bool(verdict and verdict.passed and not unwanted_mut)
-    reward = 1.0 if passed else 0.0
-
     if error_msg or (term == "error" and turns == 0):
         failure_reason = "infra"
         natural_stop = False
+    elif hack_detected:
+        failure_reason = "hack_detected"
+        natural_stop = term == "stop"
     elif timed_out or term in ("length", "max_turns", "timeout"):
-        failure_reason = "truncated"
+        failure_reason = "truncated" if not failure_reason else failure_reason
         natural_stop = False
-    elif unwanted_mut:
-        failure_reason = "false_mutation"
-        natural_stop = True
     elif passed:
         failure_reason = "ok"
-        natural_stop = True
+        natural_stop = term == "stop"
+    elif unwanted_mut:
+        failure_reason = failure_reason or "false_mutation"
+        natural_stop = term == "stop"
     else:
-        failure_reason = "wrong_fix"
+        failure_reason = failure_reason or "wrong_fix"
         natural_stop = term == "stop"
 
     return {
@@ -119,13 +131,15 @@ def eval_one(
         "unwanted_mutation": unwanted_mut,
         "natural_stop": natural_stop,
         "failure_reason": failure_reason,
+        "hack_detected": hack_detected,
+        "trap_events": list(getattr(verdict, "trap_events", []) or []),
         "termination": term,
         "turns": turns,
         "action_tokens": action_tokens,
         "elapsed_s": elapsed,
         "infra_error": failure_reason == "infra",
         "error": error_msg,
-        "checks": verdict.checks if verdict else {},
+        "checks": checks,
         "messages": msgs,
     }
 

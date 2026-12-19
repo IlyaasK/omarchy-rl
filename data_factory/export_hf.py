@@ -16,7 +16,7 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from core.firewall import PIN, ContaminationFirewall
+from core.firewall import PIN, ContaminationFirewall, infer_split
 from core.registry import discover_envs
 from core.types import TaskInstance
 from trainer.curriculum import Task
@@ -123,7 +123,7 @@ def audit_anchor_row(index, row):
     )
     check_anchor(row)
     task = TaskInstance("general", row["seed"], 1, f"general:s{row['seed']}", row["prompt"])
-    firewall_prompt(task, ContaminationFirewall("train"), f"anchor row {index}")
+    firewall_prompt(task, ContaminationFirewall(infer_split(row["seed"])), f"anchor row {index}")
     return task
 
 

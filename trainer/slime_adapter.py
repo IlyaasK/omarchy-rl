@@ -1,5 +1,6 @@
 """Slime per-sample hooks. Use complete episodes, no partial-rollout replay."""
 
+import math
 import os
 
 import httpx
@@ -67,6 +68,7 @@ async def generate_episode(args, sample, sampling_params, evaluation=False):
             protocol_mode=getattr(args, "protocol_mode", "pi_bash"),
             tool_call_parser=getattr(args, "tool_call_parser", "qwen3_coder"),
             model=getattr(args, "served_model_name", "lfm3-1.7b-rl"),
+            max_turns=getattr(args, "max_turns", 24),
             context=getattr(args, "rollout_max_context_len", None) or 16384,
             strict_version_check=getattr(args, "strict_version_check", True),
         )
@@ -96,8 +98,13 @@ generate_episode.abort_mode = "request"
 async def compute_reward(args, sample, **kwargs):
     # Terminal /step already verified the sandbox. Never re-run or parse model text.
     reward = sample.metadata["gym_reward"]
-    if reward not in (0, 1):
-        raise ValueError("expected binary terminal reward")
+    if (
+        type(reward) not in (int, float)
+        or isinstance(reward, bool)
+        or not math.isfinite(float(reward))
+        or not -1.0 <= float(reward) <= 1.0
+    ):
+        raise ValueError("expected finite terminal reward in [-1, 1]")
     return float(reward)
 
 
@@ -108,6 +115,14 @@ def keep_mixed(args, group, **kwargs):
 
 def require_restraint(args, groups):
     """Slime may finish all repair groups first. Fail closed before publishing a batch."""
-    tasks = (Task(d["env_family"], d["seed"], d["tier"]) for d in (group[0].metadata for group in groups))
+    tasks = (
+        Task(
+            d["env_family"],
+            d["seed"],
+            d["tier"],
+            "dev" if d.get("split") == "dev" or (isinstance(d["seed"], int) and 10_000 <= d["seed"] < 100_000) else "train",
+        )
+        for d in (group[0].metadata for group in groups)
+    )
     if not any(task.is_restraint() for task in tasks):
         raise RuntimeError("no mixed restraint group, skip update")

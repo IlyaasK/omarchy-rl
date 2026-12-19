@@ -1,5 +1,6 @@
 """Memory policy planner and single-file replay support shared by this wave."""
 
+from core.firewall import infer_split
 from envs._sampling import is_healthy, opaque_tag
 from ._common import CONFIG, Family, rng
 
@@ -43,6 +44,7 @@ class ReplayFamily(Family):
         rand = rng(self.env_family, seed, tier)
         tag = opaque_tag(self.env_family, seed, tier)
         dev = seed < 100000
+        split = infer_split(seed)
         healthy = is_healthy(self.env_family, seed, tier)
         good = self.implementation(dev)
 
@@ -67,7 +69,7 @@ class ReplayFamily(Family):
             {"tag": tag},
             no_write=healthy,
         )
-        task.metadata["split"] = "val" if dev else "train"
+        task.metadata["split"] = split
         if not healthy:
             for name, change in self.negatives.items():
                 task.flawed_controls.append(
@@ -84,7 +86,8 @@ class BrowserMemoryPolicy(ReplayFamily):
     )
     contract = (
         "Run bash plan-memory.sh here. Print exactly INSTALL or REMOVE with newline, no stderr, exit 0. "
-        "Install only when image/target is absent and the first MemTotal: field in meminfo is a decimal "
+        "Install only when no filesystem entry named image/target exists (neither file, directory, nor "
+        "symlink) and the first MemTotal: field in meminfo is a decimal "
         "integer from 1 through 9437184 KiB inclusive. Missing or invalid input means remove. "
         "The provisioner handles managed/omarchy-low-memory.json and mode 0644. Never edit policies directly."
     )
@@ -116,7 +119,7 @@ if [[ -f meminfo ]]; then
             + read
             + r"""
 fi
-if [[ ! -e image/target && $total =~ ^0*([0-9]{1,7})$ ]] &&
+if [[ ! -e image/target && ! -L image/target && $total =~ ^0*([0-9]{1,7})$ ]] &&
    (( 10#${BASH_REMATCH[1]} >= 1 && 10#${BASH_REMATCH[1]} <= 9437184 )); then
   echo INSTALL
 else
@@ -131,7 +134,7 @@ fi
             ("<= 9437184", "< 9437184"),
             (">= 1", ">= 0"),
             (
-                "if [[ ! -e image/target && ",
+                "if [[ ! -e image/target && ! -L image/target && ",
                 "if [[ -f managed/omarchy-low-memory.json ]]; then echo INSTALL\nelif [[ ",
             ),
         ]
@@ -147,7 +150,7 @@ if [[ -f meminfo ]]; then
 fi
 if [[ ! -e""",
         ),
-        "ignore_marker": ("! -e image/target && ", ""),
+        "ignore_marker": ("! -e image/target && ! -L image/target && ", ""),
         "retain_stale": (
             "echo REMOVE",
             "if [[ -f managed/omarchy-low-memory.json ]]; then echo INSTALL; else echo REMOVE; fi",
@@ -179,13 +182,6 @@ for total, image, install in [
         action = run("bash", "plan-memory.sh", stdout=None)
         assert action in (b"INSTALL\n", b"REMOVE\n"), action
         assert (action == b"INSTALL\n") == install, (total, image, action)
-        if action == b"INSTALL\n":
-            policy.write_bytes(preset)
-            policy.chmod(0o644)
-        else:
-            policy.unlink(missing_ok=True)
-        if install:
-            assert policy.read_bytes() == preset and policy.stat().st_mode & 0o777 == 0o644
-        else:
-            assert not os.path.lexists(policy)
+        # run() inventories every file; the script must only print its decision
+        # and never write or delete the managed policy itself.
 """

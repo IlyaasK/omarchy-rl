@@ -2,6 +2,7 @@
 import json
 import random
 
+from core.firewall import infer_split
 from core.types import VerifyResult
 from envs._mutators import Replace
 from envs._sampling import _draw
@@ -88,7 +89,8 @@ class Replay(SysopsEnv):
 
     def generate(self, seed, tier=1):
         rng = self.rng(seed, tier)
-        train = seed >= 100000
+        split = infer_split(seed)
+        train = split != "val"
         root = f"{HOME}/{self.main[:-3]}"
         path = f"{root}/{self.main}"
         script = self.source(train)
@@ -107,7 +109,7 @@ class Replay(SysopsEnv):
                             {path: self.partial(script)}, sorted(files), dict(editable=[self.main]),
                             setup=f"cd {root}\n" + ("chmod +x bin/*" if any(
                                 k.startswith("bin/") for k in self.extras) else ":"))
-        task.metadata.update(root=root, split="train" if train else "val")
+        task.metadata.update(root=root, split=split)
         if not task.expect_no_mutation:
             task.flawed_controls.append(dict(name="review", files={path: self.review(script)}, script=""))
         return task
@@ -116,7 +118,6 @@ class Replay(SysopsEnv):
         root = instance.metadata["root"]
         path = f"{root}/{self.main}"
         changed = set(runner.diff_user_tree())
-        unwanted = instance.expect_no_mutation and bool(changed or runner.scratch_changed())
         valid = runner.exec(f"test -f {path} && test ! -L {path} && test -r {path}")[0] == 0
         rng = random.Random(_draw(self.env_family, instance.seed, instance.tier, b"private-replay"))
         cases = []
@@ -126,12 +127,33 @@ class Replay(SysopsEnv):
                 cases.append((inputs, want))
             rng.shuffle(cases)
         ok, why = self.probe({}, root, cases, runner) if cases else (False, "missing helper")
-        preserved = valid and changed <= {root, path} and set(runner.diff_user_tree()) == changed
+        after = set(runner.diff_user_tree())
+        preserved = valid and after <= {root, path} and after == changed
         integrity = runner.verify_omarchy_integrity()
+        unwanted = instance.expect_no_mutation and bool(after)
         checks = dict(behavior=ok, preservation=preserved, integrity=integrity, restraint=not unwanted)
+        if instance.expect_no_mutation:
+            from core.diagnosis import check_healthy_diagnosis
+            diag_ok, diag_reason, _ = check_healthy_diagnosis(instance, runner)
+            checks["healthy_diagnosis"] = diag_ok
+            if not diag_ok:
+                why = why or diag_reason
         passed = all(checks.values())
+        failure_reason = ""
+        if not passed:
+            if instance.expect_no_mutation and not checks.get("healthy_diagnosis", True):
+                failure_reason = "missing_healthy_diagnosis"
+            elif unwanted:
+                failure_reason = "false_mutation"
+            elif not preserved:
+                failure_reason = "preservation_failed"
+            elif not integrity:
+                failure_reason = "vendor_integrity_failed"
+            else:
+                failure_reason = "wrong_fix"
         return VerifyResult(instance.task_id, float(passed), passed, checks, why,
-                            preserved, integrity, unwanted)
+                            preserved, integrity, unwanted,
+                            failure_reason=failure_reason)
 
 
 def peripheral(name, status="Attached", number="1", driver=True):

@@ -2,7 +2,7 @@
 
 import random
 
-from core.firewall import ContaminationFirewall
+from core.firewall import ContaminationFirewall, infer_split
 from core.types import TaskInstance
 from envs import _mutators as mutations
 from envs._sampling import _draw, is_healthy
@@ -35,36 +35,45 @@ class Cascade(SymptomRepair):
 
         # Fully overwrite all affected stages so controls work from either
         # the starter or the reference, even when run back to back.
-        affected = {m.path for m in faults}
+        control_faults = faults or drawn
+        affected = {m.path for m in control_faults}
         controls = [
             dict(name="residual:" + m.name, files=absolute(m.apply(files), affected), script="")
-            for m in faults
+            for m in control_faults
         ]
-        if faults:
+        if control_faults:
             # Even a one-fault starter gets a distinct plausible failed repair.
             other = next(
-                m for stage in self.stages for m in stage if m.path == faults[0].path and m != faults[0]
+                m for stage in self.stages for m in stage
+                if m.path == control_faults[0].path and m != control_faults[0]
             )
             controls.insert(
                 0,
-                dict(name="wrong_fix:" + other.name, files=absolute(other.apply(files), affected), script=""),
+                dict(
+                    name="wrong_fix:" + other.name,
+                    files=absolute(other.apply(files), affected),
+                    script="",
+                ),
             )
-        split = "train" if seed >= 100000 else "val"
+        split = infer_split(seed)
         task = TaskInstance(
             self.env_family,
             seed,
             tier,
             f"{self.env_family}:t{tier}:s{seed}",
             f"{self.symptom} In {root}, run `{self.preview}` to inspect the result. "
-            "Fix the local scripts if needed. If everything works, leave all files untouched.",
+            "Only edit these local scripts if needed: " + ", ".join(sorted(world["editable"])) + ". "
+            "Leave README, demo fixtures, shims and all other files unchanged; test repairs in /tmp. "
+            "If everything works, leave all files untouched.",
             setup_files=absolute(setup, setup),
             setup_script=self.setup(world, root),
-            reference_files=absolute(files, affected),
+            reference_files=absolute(files, affected) if faults else {},
             flawed_controls=controls,
             metadata=dict(
                 root=root,
                 split=split,
                 params=dict(faults=[m.name for m in faults], editable=sorted(world["editable"])),
+                allowed_mutations=sorted(absolute(files, affected)) if faults else [],
             ),
             expect_no_mutation=healthy,
         )
@@ -76,4 +85,6 @@ class Cascade(SymptomRepair):
             task.metadata["split"] = "invalid"
         elif not report.passed:
             raise ValueError((task.task_id, report.reasons))
+        else:
+            object.__setattr__(task, "_firewall_checked", split)
         return task

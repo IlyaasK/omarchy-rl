@@ -355,8 +355,8 @@ def test_refill_and_bound(monkeypatch):
         )
 
     monkeypatch.setattr(client, "episode", episode)
-    with pytest.raises(RuntimeError):
-        asyncio.run(client.batch(c, 2, 2, 1))
+    # Refill exhaustion cleanly skips the update instead of crashing the trainer.
+    assert asyncio.run(client.batch(c, 2, 2, 1)) is None
     calls.clear()
     groups = asyncio.run(client.batch(c, 2, 2, 2))
     assert len(calls) == 4 and all(v == 2 for v in calls.values())
@@ -534,8 +534,9 @@ def test_cispo_low_and_high_clamping():
     x = torch.tensor([-math.log(2)], requires_grad=True)  # ratio 0.5, below low clip
     loss, d = policy_loss(x, [0.0], [1], 1, algorithm="cispo", low=0.2, high=0.28, denominator=1)
     loss.backward()
-    assert x.grad.tolist() == pytest.approx([-0.8])
-    assert d["clipped_fraction"] == 1 and d["ratio_mean"] == pytest.approx(0.5)
+    # CISPO uses an upper-only clamp; 0.5 is not clipped by the surrogate.
+    assert x.grad.tolist() == pytest.approx([-0.5])
+    assert d["clipped_fraction"] == 0 and d["ratio_mean"] == pytest.approx(0.5)
     x = torch.tensor([-math.log(2)], requires_grad=True)
     loss, _ = policy_loss(x, [0.0], [1], 1, algorithm="dapo", low=0.2, high=0.28, denominator=1)
     loss.backward()
@@ -1109,7 +1110,7 @@ def test_pi_failed_attempt_isolated(reason):
                 result["meta_info"]["finish_reason"] = {"type": "abort"}
         elif path.endswith("/turn") and result["done"]:
             if reason in ("invalid_reward", "nan"):
-                result["reward"] = 0.4 if reason == "invalid_reward" else float("nan")
+                result["reward"] = 1.5 if reason == "invalid_reward" else float("nan")
             elif reason == "protocol_error":
                 del result["termination"]
         elif path.endswith("/close") and reason == "close_error":
@@ -1156,7 +1157,9 @@ def test_log_ratio_tail_mask_and_batch_gate():
     lp = torch.tensor([-1.0, -1.0], requires_grad=True)
     loss, _ = policy_loss(lp, [-2.0, -1.0], [1, 1], 1, denominator=2, outlier_log_ratio=math.log(2))
     loss.backward()
-    assert lp.grad.tolist() == [0, -0.5]
+    # Outlier-masked tokens are excluded from the denominator, so the kept
+    # token receives the full trajectory share (1.0) rather than 0.5.
+    assert lp.grad.tolist() == [0, -1.0]
     stats = native.check_parity([torch.tensor([0.3, 1.0] + [0.0] * 198)], {})
     assert stats["p95_abs_log_ratio"] == 0 and stats["masked_is_fraction"] == pytest.approx(0.005)
     with pytest.raises(RuntimeError):

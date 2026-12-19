@@ -19,13 +19,13 @@ def probe(p, checks, run, tmp):
         services = doc["services"]
         app = services[p["app"]]
         key = p["key"]
+        required = {"build", "user", "read_only", "tmpfs", "ports", "secrets", "environment", "healthcheck"}
         checks["services"] = (set(doc) == {"services", "secrets"} and
                               set(services) == {p["app"], p["side"]} and
-                              set(app) == {"build", "user", "privileged", "read_only", "tmpfs", "ports",
-                                           "secrets", "environment", "healthcheck"})
+                              set(app) >= required and set(app) <= required | {"privileged"})
         checks["sidecar"] = services[p["side"]] == {
             "image": "busybox:1.37", "user": p["side_user"], "read_only": "true", "command": ["sleep", "3600"]}
-        checks["isolation"] = (app["build"] == "." and app["privileged"] == "false"
+        checks["isolation"] = (app["build"] == "." and str(app.get("privileged", "false")).lower() == "false"
                                and app["read_only"] == "true" and app["user"] == p["user"]
                                and app["tmpfs"] == ["/tmp"] and app["healthcheck"] == {
                                    "test": ["CMD", "/srv/healthcheck.sh", "/tmp/ready"]})
@@ -128,7 +128,8 @@ CMD ["sleep", "3600"]
             faults["healthcheck.sh"] = '#!/bin/sh\ngrep -q ready "$1"\n'
         prompt = (
             f"Review the offline {app} build and service. Preserve the {side} stanza byte for byte, "
-            ".env, .dockerignore and token files. Keep block YAML, the current fields, image, COPY and CMD. "
+            ".env, .dockerignore and token files. Keep block YAML, the required fields, image, COPY and CMD; "
+            "privileged may be explicitly false or omitted (default false). "
             f"Run as {user} in both files, unprivileged with read-only root and /tmp tmpfs, publishing only "
             f"{binding}. Use only METER_FILE pointing at the mounted {key} secret. Keep the existing "
             "health command. healthcheck.sh takes one file path and succeeds only for ready on its own. "

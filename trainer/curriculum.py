@@ -21,17 +21,21 @@ class Task:
     def __post_init__(self):
         if not self.env_family or type(self.tier) is not int or not 1 <= self.tier <= 4:
             raise ValueError("invalid family or tier")
-        if type(self.seed) is int:
-            if self.split == "train" and self.seed >= 100_000:
+        if type(self.seed) is int and not isinstance(self.seed, bool):
+            if self.split == "train" and 100_000 <= self.seed < 700_000:
                 return
             if self.split == "dev" and 10_000 <= self.seed < 100_000:
+                return
+            if self.split == "release" and 800_000 <= self.seed < 900_000:
+                return
+            if self.split == "calibration" and 900_000 <= self.seed < 1_000_000:
                 return
         raise ValueError("invalid seed partition (eval is external)")
 
 
 def mixed(rewards):
-    if len(rewards) < 2 or any(not isfinite(r) or not 0 <= r <= 1 for r in rewards):
-        raise ValueError("expected at least two finite [0,1] rewards")
+    if len(rewards) < 2 or any(not isfinite(r) or not -1 <= r <= 1 for r in rewards):
+        raise ValueError("expected at least two finite [-1,1] rewards")
     return min(rewards) < max(rewards)
 
 
@@ -48,6 +52,7 @@ class Curriculum:
         self.next_seed = start_seed
         self.window = window
         self.tiers = defaultdict(lambda: 1)
+        self.restraint_tiers = defaultdict(lambda: 1)
         self.history = defaultdict(lambda: deque(maxlen=window))
 
     def batch(self, groups):
@@ -57,15 +62,16 @@ class Curriculum:
 
     def draw(self, restraint):
         family = next(self.restraints if restraint else self.families)
+        tiers = self.restraint_tiers if restraint else self.tiers
         for _ in range(256):
-            task = Task(family, self.next_seed, self.tiers[family])
+            task = Task(family, self.next_seed, tiers[family])
             self.next_seed += 1
             if task.is_restraint() == restraint:
                 return task
         raise RuntimeError(f"no matching seed for {family}, restraint={restraint}")
 
-    def pass_at_k(self, family, tier):
-        results = self.history[family, tier]
+    def pass_at_k(self, family, tier, restraint=False):
+        results = self.history[family, tier, bool(restraint)]
         return sum(results) / len(results) if results else None
 
     def record(self, task, rewards):
@@ -80,15 +86,17 @@ class Curriculum:
         if len(valid) != len(rewards) and not any(valid):
             return False
         family, tier = task.env_family, task.tier
-        history = self.history[family, tier]
+        restraint = bool(task.is_restraint())
+        history = self.history[family, tier, restraint]
         history.append(any(r == 1 for r in rewards))
-        if self.tiers[family] == tier:
+        tiers = self.restraint_tiers if restraint else self.tiers
+        if tiers[family] == tier:
             target = tier
             if not history[-1]:
                 target = max(1, tier - 1)
-            elif len(history) == self.window and self.pass_at_k(family, tier) > 0.75:
+            elif len(history) == self.window and self.pass_at_k(family, tier, restraint) > 0.75:
                 target = min(4, tier + 1)
             if target != tier:
-                self.tiers[family] = target
-                self.history[family, target].clear()
+                tiers[family] = target
+                self.history[family, target, restraint].clear()
         return eligible

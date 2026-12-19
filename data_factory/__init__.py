@@ -14,6 +14,7 @@ SEEDS = {
     "val": range(10_000, 100_000),
     "sft": range(500_000, 600_000),
     "anchor": range(600_000, 700_000),
+    "release": range(800_000, 900_000),
 }
 
 
@@ -24,7 +25,7 @@ def digest(row):
 def check(task, kind, texts=()):
     if type(task.seed) is not int or task.seed not in SEEDS[kind]:
         raise ValueError(f"{kind} seed outside partition: {task.seed}")
-    gate = ContaminationFirewall("val" if kind == "val" else "train")
+    gate = ContaminationFirewall(kind if kind in ("val", "release") else ("train" if kind not in ("sft", "anchor") else kind))
 
     # Check the full task with its private verifier context, then check each
     # public turn separately. A completion may itself contain the repair.

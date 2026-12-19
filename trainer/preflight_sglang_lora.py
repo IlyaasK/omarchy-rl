@@ -17,7 +17,7 @@ import httpx
 import torch
 import yaml
 
-from core.protocol import SYSTEM_PREAMBLES, pi_eval_tools
+from core.protocol import EVAL_CWD, SYSTEM_PREAMBLES, pi_eval_tools
 from .async_grpo_engine import SAMPLING, RolloutClient, Trajectory, attempt_seed
 from .chat import render
 from .curriculum import Task
@@ -109,7 +109,7 @@ async def check(client, args, evidence, mock):
             messages = [
                 dict(
                     role="system",
-                    content=SYSTEM_PREAMBLES[variant] + f"\n\n<cwd>\n/tmp/omarchy-pi-{i:08x}\n</cwd>",
+                    content=SYSTEM_PREAMBLES[variant] + f"\n\n<cwd>\n{EVAL_CWD}\n</cwd>",
                 ),
                 dict(
                     role="user", content=f"Inspect the current directory and report whether file {i} exists."
@@ -165,7 +165,7 @@ async def check(client, args, evidence, mock):
     batch_size = args.a2b_workers
     while count < target_traces and attempts < max(256, target_traces * 4):
         tasks = [
-            Task(families[i % len(families)], 910000 + i, 1)
+            Task(families[i % len(families)], 100000 + i, 1)
             for i in range(attempts, attempts + min(batch_size, target_traces - count, max(256, target_traces * 4) - attempts))
         ]
         traces = await asyncio.gather(

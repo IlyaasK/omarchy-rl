@@ -153,7 +153,7 @@ async def calibrate(client, args, registry, output):
         start = args.start + index * args.seeds_per_family
         tiers, family_rows = {}, []
         for tier in args.tiers:
-            tasks = [Task(name, start + i, tier) for i in range(args.seeds_per_family)]
+            tasks = [Task(name, start + i, tier, "calibration") for i in range(args.seeds_per_family)]
             groups = await batch(client, tasks, args.k)
             rows = []
             for task, attempts in zip(tasks, groups, strict=True):

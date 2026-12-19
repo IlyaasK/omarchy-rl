@@ -114,6 +114,11 @@ def policy_loss(
     if not torch.isfinite(diff).all():
         raise ValueError("nonfinite log ratio")
     keep = diff.abs() <= outlier_log_ratio
+    kept_count = int(keep.sum().item())
+    masked_outliers = int(active.sum().item()) - kept_count
+    effective_denominator = float(denominator) - masked_outliers
+    if kept_count <= 0 or effective_denominator <= 0:
+        raise ValueError("no unmasked action tokens after outlier masking")
     ratio = diff.masked_fill(~keep, 0).exp()
     if not torch.isfinite(ratio).all() or not (ratio > 0).all():
         raise ValueError("invalid likelihood ratio")
@@ -125,9 +130,10 @@ def policy_loss(
     else:
         raise ValueError("misaligned token advantages")
     if algorithm == "cispo":
-        # Clipped IS weights, not a clipped PPO surrogate. Preserve the score gradient.
-        objective = ratio.detach().clamp(min=1 - low, max=1 + high) * adv * new
-        clipped = (ratio < 1 - low) | (ratio > 1 + high)
+        # CISPO: stop-gradient clipped IS weights with an UPPER-only clamp
+        # (stopgrad(min(r, 1 + high))), preserving the policy score gradient.
+        objective = ratio.detach().clamp(max=1 + high) * adv * new
+        clipped = ratio > 1 + high
     elif algorithm in ("dr_grpo", "dapo"):
         objective = torch.minimum(ratio * adv, ratio.clamp(1 - low, 1 + high) * adv)
         clipped = (ratio < 1 - low) | (ratio > 1 + high)
@@ -140,15 +146,20 @@ def policy_loss(
         delta = select(reference).detach() - new
         delta = delta.masked_fill(~keep, 0)
         kl = delta.expm1() - delta
-    loss = (beta * kl - objective).masked_fill(~keep, 0).sum() / denominator
+    loss = (beta * kl - objective).masked_fill(~keep, 0).sum() / effective_denominator
     if not torch.isfinite(loss):
         raise ValueError("nonfinite policy loss")
+    kept_ratio = ratio.detach()[keep]
+    kept_clipped = clipped[keep]
+    kept_kl = kl.detach()[keep]
     return loss, dict(
-        tokens=new.numel(),
-        ratio_mean=ratio.detach().mean().item(),
+        tokens=kept_count,
+        ratio_mean=float(kept_ratio.mean().item()) if kept_ratio.numel() else 0.0,
         max_abs_log_ratio=diff.detach().abs().max().item(),
-        clipped_fraction=clipped.float().mean().item(),
-        kl=kl.detach().mean().item(),
+        clipped_fraction=float(kept_clipped.float().mean().item()) if kept_clipped.numel() else 0.0,
+        kl=float(kept_kl.mean().item()) if kept_kl.numel() else 0.0,
+        masked_outliers=masked_outliers,
+        active_tokens=int(active.sum().item()),
     )
 
 
@@ -468,8 +479,13 @@ class RolloutClient:
                 done = step["terminated"]
             if done:
                 reward = step.get("reward")
-                if type(reward) not in (int, float) or reward not in (0, 1):
-                    return trace.fail("invalid_reward", "expected binary verification")
+                if (
+                    type(reward) not in (int, float)
+                    or isinstance(reward, bool)
+                    or not math.isfinite(float(reward))
+                    or not -1.0 <= float(reward) <= 1.0
+                ):
+                    return trace.fail("invalid_reward", "expected finite reward in [-1, 1]")
                 trace.reward = float(reward)
                 return
             if turn + 1 == self.max_turns:
@@ -564,4 +580,6 @@ class RolloutClient:
                     raise RuntimeError("mixed policy versions")
                 return accepted
             pending = [curriculum.draw(r) for r in rejected]
-        raise RuntimeError("mixed-group refill exhausted, skip update")
+        # Refill exhaustion cleanly skips this optimizer update instead of
+        # crashing the trainer with an uncaught RuntimeError.
+        return None

@@ -22,11 +22,12 @@ class VaultStylesheetSync(ReplayFamily):
         "Check that every indexed Obsidian vault gets the current stylesheet while retaining custom metadata."
     )
     contract = (
-        "Run bash sync-vaults.sh here. With no rendered.css do nothing. For each vault-map.json "
-        "vaults.*.path already containing a .obsidian directory, copy rendered.css exactly to "
-        ".obsidian/themes/Omarchy/theme.css, creating theme directories as needed. Add manifest.json "
-        "from packaged.json only where absent. Skip missing paths and ordinary directories. "
-        "Keep other themes and unlisted vaults intact. Exit 0 silently even on repeats."
+        "Edit only sync-vaults.sh; test it against temporary copies so the fixture vaults stay "
+        "unchanged. With no rendered.css do nothing. For each vault-map.json vaults.*.path already "
+        "containing a .obsidian directory, copy rendered.css exactly to .obsidian/themes/Omarchy/theme.css, "
+        "creating theme directories as needed. Add manifest.json from packaged.json only where absent. "
+        "Skip missing paths and ordinary directories. Keep other themes and unlisted vaults intact. "
+        "Exit 0 silently even on repeats."
     )
 
     def fixtures(self, rand, tag, dev):
@@ -64,6 +65,17 @@ class VaultStylesheetSync(ReplayFamily):
 {end}
 """
 
+    def generate(self, seed, tier=1):
+        task = super().generate(seed, tier)
+        if task.expect_no_mutation:
+            # A healthy restraint fixture has no rendered.css: the correct
+            # script exits 0 with zero writes. Keeping rendered.css here made
+            # the prompt and zero-mutation preservation contradict each other.
+            for key in list(task.setup_files):
+                if key.endswith("/rendered.css"):
+                    task.setup_files.pop(key, None)
+        return task
+
     def faults(self, dev):
         return [
             ('theme.css"\n', 'theme.css"\n  break\n'),
@@ -85,7 +97,8 @@ class VaultStylesheetSync(ReplayFamily):
 
     cases = r"""
 css = project/"rendered.css"
-original = css.read_bytes()
+original = css.read_bytes() if css.exists() else b"body { color: #123456 }\n"
+css.write_bytes(original)
 css.unlink()
 run("bash", "sync-vaults.sh")
 fresh = project/("Fresh "+params["tag"])/".obsidian/themes/Omarchy"

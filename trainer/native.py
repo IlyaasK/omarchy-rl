@@ -146,8 +146,8 @@ def update(model, optimizer, batch, anchor, cfg):
     replay = cfg.get("return_routed_experts", False)
     if cfg.get("grad_checkpointing", True) and (replay or any(t.routed_experts for t in valid)):
         raise ValueError("disable gradient checkpointing for R3 routing replay")
-    denominator = sum(sum(t.mask_for_loss()) for t in valid)
-    if denominator <= 0:
+    active_tokens_total = sum(sum(t.mask_for_loss()) for t in valid)
+    if active_tokens_total <= 0:
         raise ValueError("no valid action tokens after failure masking")
 
     low = cfg.get("low", cfg.get("clip_low", 0.20))
@@ -160,13 +160,14 @@ def update(model, optimizer, batch, anchor, cfg):
     alpha = float(cfg.get("anchor_token_share", DEFAULT_ANCHOR_TOKEN_SHARE))
     if not 0.0 <= alpha < 1.0:
         raise ValueError("anchor_token_share must be in [0, 1)")
-    policy_denominator = denominator / (1.0 - alpha) if alpha else denominator
 
     mode = cfg.get("advantage_mode", "grpo")
     if mode not in ("grpo", "gigpo"):
         raise ValueError("unknown advantage mode")
     optimizer.zero_grad(set_to_none=True)
     stats, deltas = [], []
+    prepared = []
+    masked_outliers_total = 0
     for group in batch:
         active = [t for t in group if t.valid_for_loss and any(t.mask)]
         credit = (
@@ -179,23 +180,40 @@ def update(model, optimizer, batch, anchor, cfg):
             routes = trace_routes(t) if replay or t.routed_experts else None
             ref = reference_score(model, t, routes) if beta else None
             lp = score(model, t.ids, t.prompt_len, mask, routes)
-            delta = (lp.detach() - lp.new_tensor(t.logprobs)).abs()
-            deltas.append(delta[torch.as_tensor(mask, device=lp.device).bool()].cpu())
-            loss, metrics = policy_loss(
-                lp,
-                t.logprobs,
-                mask,
-                adv,
-                reference=ref,
-                outlier_log_ratio=threshold,
-                denominator=policy_denominator,
-                algorithm=algorithm,
-                low=low,
-                high=high,
-                beta=beta,
-            )
-            loss.backward()
-            stats.append(metrics)
+            behavior = torch.tensor(t.logprobs, device=lp.device, dtype=lp.dtype)
+            active_mask = torch.as_tensor(mask, device=lp.device).bool()
+            delta = (lp.detach() - behavior).abs()
+            deltas.append(delta[active_mask].cpu())
+            keep = delta <= threshold
+            masked_i = int((active_mask & ~keep).sum().item())
+            if not bool((active_mask & keep).any()):
+                masked_outliers_total += masked_i
+                continue
+            masked_outliers_total += masked_i
+            prepared.append((t, adv, mask, routes, ref, lp, masked_i))
+    denominator = active_tokens_total - masked_outliers_total
+    if denominator <= 0:
+        raise ValueError("no valid action tokens after outlier masking")
+    policy_denominator = denominator / (1.0 - alpha) if alpha else denominator
+    for t, adv, mask, routes, ref, lp, masked_i in prepared:
+        loss, metrics = policy_loss(
+            lp,
+            t.logprobs,
+            mask,
+            adv,
+            reference=ref,
+            outlier_log_ratio=threshold,
+            # policy_loss subtracts this trajectory's masked tokens; adding them
+            # back here yields the shared batch denominator excluding all
+            # outlier-masked tokens exactly once.
+            denominator=policy_denominator + masked_i,
+            algorithm=algorithm,
+            low=low,
+            high=high,
+            beta=beta,
+        )
+        loss.backward()
+        stats.append(metrics)
 
     parity = check_parity(deltas, cfg)
     params = [p for p in model.parameters() if p.requires_grad]
@@ -252,6 +270,8 @@ def update(model, optimizer, batch, anchor, cfg):
         denominator=denominator,
         policy_tokens=denominator,
         policy_loss_denominator=policy_denominator,
+        masked_outliers=masked_outliers_total,
+        active_action_tokens=active_tokens_total,
         anchor_tokens=anchor_tokens,
         anchor_rows=len(anchors),
         anchor_token_share_target=alpha,
@@ -396,6 +416,9 @@ async def run(args):
                 out = args.output.resolve() / f"step-{i:06}"
                 out.mkdir(parents=True, exist_ok=False)
                 batch = await client.batch(curriculum, cfg["groups"], cfg["k"], cfg["max_rounds"])
+                if not batch:
+                    print(json.dumps({"step": i, "skipped": "mixed_group_refill_exhausted"}), flush=True)
+                    break
                 metrics = update(model, optimizer, batch, anchor_batch, cfg)
                 if cfg["advantage_mode"] == "gigpo":
                     metrics.update(advantage_mode="gigpo", gigpo_step_weight=cfg["gigpo_step_weight"])
@@ -406,7 +429,10 @@ async def run(args):
                     tiers=dict(curriculum.tiers),
                     adapter=client.adapter,
                     weight_version=next(t.version for g in batch for t in g if t.valid_for_loss),
-                    pass_at_k={f"{f}/t{t}": curriculum.pass_at_k(f, t) for f, t in curriculum.history},
+                    pass_at_k={
+                        f"{f}/t{t}/{'healthy' if r else 'repair'}": curriculum.pass_at_k(f, t, r)
+                        for f, t, r in curriculum.history
+                    },
                 )
                 (out / "metrics.json").write_text(json.dumps(metrics, allow_nan=False))
                 print(json.dumps(metrics), flush=True)
